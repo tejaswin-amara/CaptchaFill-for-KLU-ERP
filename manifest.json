@@ -3,6 +3,18 @@
   "name": "KLU ERP Captcha Auto-Fill",
   "version": "1.0.4",
   "description": "Uses on-device CAPTCHA recognition for KLU ERP and KL Sync. Review the result; it never submits login forms.",
+  "homepage_url": "https://github.com/tejaswin-amara/klu-erp-autofill",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "klu-erp-autofill@tejaswin-amara.github.io",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
   "content_scripts": [
     {
       "matches": [
@@ -35,3 +47,4 @@
     "128": "icons/icon128.png"
   }
 }
+

@@ -6,7 +6,7 @@ This repository's original code and documentation are licensed under Apache Lice
 
 The repository bundles ONNX Runtime Web v1.16.3 JavaScript and WebAssembly files under the `lib/` directory:
 
-- `lib/ort.min.js` — 570,149 bytes, SHA-256 `e258124c31c5e9fe29b6ce0873646785e520b8feb879b79f5c58ce98a5c96340`, embedded header `ONNX Runtime Web v1.16.3` (`ort.env.versions = { common: "1.16.3", web: "1.16.3" }`)
+- `lib/ort.min.js` — 136,655 bytes (official `dist/ort.wasm.min.js` WASM-only bundle), SHA-256 `f657a826d30547be40ae9f69ec81ffa31b166e4862240c9a5519a633d19bb0b2`, embedded header `ONNX Runtime Web v1.16.3` (`ort.env.versions = { common: "1.16.3", web: "1.16.3" }`)
 - `lib/ort-wasm-simd.wasm` — 10,912,730 bytes, SHA-256 `8a9ceb098c19f181c72c3beb9e00e718d3a1de139d11eb3e3589c5b557cdd78f`
 
 The upstream ONNX Runtime project publishes release [v1.16.3](https://github.com/microsoft/onnxruntime/releases/tag/v1.16.3) under the MIT License: https://github.com/microsoft/onnxruntime.

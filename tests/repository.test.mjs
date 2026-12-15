@@ -117,6 +117,25 @@ test("host match patterns remain limited to the ERP and KL Sync HTTPS login orig
   assert.deepEqual(manifest.host_permissions ?? [], []);
 });
 
+test("manifest declares valid Gecko signing and zero-collection metadata for Firefox/Zen", () => {
+  const manifest = JSON.parse(read("manifest.json"));
+  const gecko = manifest.browser_specific_settings?.gecko;
+  assert.ok(gecko && typeof gecko === "object", "Missing browser_specific_settings.gecko");
+  assert.equal(typeof gecko.id, "string");
+  assert.ok(gecko.id.length <= 80, "Gecko add-on ID must be 80 characters or fewer");
+  assert.match(
+    gecko.id,
+    /^(?:[a-zA-Z0-9-._]*@[a-zA-Z0-9-._]+|\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\})$/
+  );
+  assert.match(gecko.strict_min_version ?? "", /^\d+\.\d+(?:\.\d+)?$/);
+  assert.ok(
+    Number.parseInt(gecko.strict_min_version, 10) >= 140,
+    "Gecko strict_min_version must be >= 140.0 for data_collection_permissions"
+  );
+  assert.deepEqual(gecko.data_collection_permissions?.required, ["none"]);
+  assert.deepEqual(gecko.data_collection_permissions?.optional ?? [], []);
+});
+
 test("model metadata and ONNX binary graph contract match exactly", () => {
   const metadata = JSON.parse(read("model/crnn.json"));
   assert.equal(typeof metadata.alphabet, "string");
