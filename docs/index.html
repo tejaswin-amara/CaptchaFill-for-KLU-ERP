@@ -7,6 +7,7 @@
 <meta name="description" content="Free browser extension that fills the CAPTCHA on the KL University (KLU) ERP login page. Private, open source and runs in your browser.">
 <link rel="canonical" href="https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/">
 <link rel="icon" href="icon.png">
+<meta name="theme-color" content="#1f4fd8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CaptchaFill for KLU ERP">
 <meta property="og:description" content="Fills the CAPTCHA on the KLU ERP login page. You check it and sign in.">
@@ -17,51 +18,256 @@
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"CaptchaFill for KLU ERP","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Edge, Brave, Opera, Vivaldi","url":"https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--text:#14213d;--soft:#4a5878;--accent:#1f4fd8;--on:#fff;--line:#c3cfe8}
-@media (prefers-color-scheme:dark){:root{--bg:#0f182d;--text:#eef2fc;--soft:#b4c0dc;--accent:#d9e650;--on:#14213d;--line:#3a4b75}}
+@font-face{font-family:Schibsted;src:url(fonts/SchibstedGrotesk.ttf);font-weight:400 900;font-display:swap}
+@font-face{font-family:Spicy;src:url(fonts/SpicyRice-Regular.ttf);font-display:block}
+:root{color-scheme:light dark;--cobalt:#1f4fd8;--lime:#d9e650;--ink:#14213d;
+--bg:#fff;--text:#14213d;--soft:#4b5979;--line:#ccd6ec;--panel:#eaf0fd;--link:#1f4fd8;--miss:#c4264c;--dot:#9db3ea}
+@media (prefers-color-scheme:dark){:root{--bg:#0f182d;--text:#eef2fc;--soft:#b3bfdb;--line:#33436b;--panel:#18243f;--link:#d9e650;--miss:#ff7b98;--dot:#3f5796}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:18px/1.6 system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:56px 24px 72px}
-h1{font-size:clamp(2.2rem,6.5vw,4rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 20px;max-width:14ch}
-h2{font-size:1.6rem;line-height:1.2;margin:56px 0 12px}
-h3{font-size:1.05rem;margin:24px 0 2px}
-p,li{max-width:66ch}
-h3+p{margin-top:0;color:var(--soft)}
-.lead{font-size:1.25rem;color:var(--soft);margin:0 0 28px}
-.button{display:inline-block;background:var(--accent);color:var(--on);font-weight:650;padding:13px 22px;border-radius:9px;text-decoration:none;margin-right:18px}
-a{color:var(--accent)}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-img{display:block;width:100%;height:auto;margin-top:44px}
-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:1rem}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1.125rem/1.6 Schibsted,system-ui,sans-serif}
+.wrap{width:min(1160px,100% - 48px);margin-inline:auto}
+a{color:var(--link);text-underline-offset:.2em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2{line-height:1.04;letter-spacing:-.035em;font-weight:750;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,4.6vw,3.25rem)}
+
+.hero{background:var(--cobalt);color:#fff;padding-bottom:88px}
+.hero a{color:#fff}
+.top{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding-block:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem;text-decoration:none;margin-right:auto}
+.brand img{width:34px;height:34px;border:2px solid #fff;border-radius:9px}
+.top nav{display:flex;gap:24px;font-size:1rem}
+.top nav a{text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:64px;align-items:center;padding-top:64px}
+h1{font-size:clamp(2.75rem,6.2vw,5rem)}
+.intro p{font-size:1.25rem;line-height:1.5;margin:24px 0 32px;max-width:34ch}
+.actions{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center}
+.button{display:inline-block;background:var(--lime);color:var(--ink)!important;font-weight:700;padding:15px 26px;border-radius:10px;text-decoration:none}
+.button:hover{background:#e6f170}
+
+.demo{background:#fff;color:var(--ink);border-radius:20px;padding:30px}
+.captcha{position:relative;display:block;width:100%;height:176px;overflow:hidden;border:0;border-radius:10px;background:#eaf0fd;color:var(--cobalt);cursor:pointer;font:400 clamp(3.6rem,8vw,5.6rem)/176px Spicy,cursive;text-align:center;white-space:nowrap}
+.captcha span{display:inline-block;transform:rotate(var(--r));margin-left:var(--m,-.03em)}
+.captcha.unclear span{filter:blur(2px);opacity:.75}
+.captcha::after{content:"";position:absolute;inset:14px auto 14px 0;width:4px;border-radius:2px;background:var(--ink);opacity:0}
+.captcha.scanning::after{animation:scan .95s ease-in-out}
+@keyframes scan{0%{left:4%;opacity:1}95%{left:95%;opacity:1}100%{left:95%;opacity:0}}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;margin-top:16px;padding:10px 12px 10px 20px;border:2px solid #b9c7e8;border-radius:10px}
+.field.filled{border-color:var(--cobalt)}
+.field.rejected{border-color:#a3243b}
+.typed{font-size:1.75rem;letter-spacing:.02em;min-width:1ch}
+.label{font-size:1rem;font-weight:650;line-height:1.25;padding:8px 13px;border-radius:7px;background:var(--cobalt);color:#fff}
+.label:empty{visibility:hidden}
+.label.unsure{background:var(--lime);color:var(--ink)}
+.label.wrong{background:#a3243b}
+.tries{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tries button{font:600 1rem/1.2 Schibsted,system-ui,sans-serif;color:var(--ink);background:none;border:2px solid #b9c7e8;border-radius:8px;padding:10px 14px;cursor:pointer}
+.tries button:hover{border-color:var(--cobalt)}
+.tries button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.hint{margin:14px 0 0!important;font-size:1rem!important;color:#4b5979;max-width:none!important}
+
+section{padding-block:104px 0}
+.touch{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px}
+.touch h2{grid-column:1/-1;max-width:18ch;margin-bottom:20px}
+h3{font-size:1.25rem;line-height:1.3;margin:0 0 8px}
+.touch ul{list-style:none;margin:0;padding:0}
+.touch li{padding:13px 0;border-top:1px solid var(--line)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:56px;align-items:center}
+.score p{color:var(--soft);max-width:42ch}
+.score svg{display:block;width:100%;height:auto;color:var(--dot);overflow:visible}
+.score figure{margin:0}
+figcaption{font-size:1rem;color:var(--soft);margin-top:14px}
+.install{background:var(--panel);margin-top:104px;padding-block:88px}
+.steps{margin:40px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font:400 3.4rem/1 Spicy,cursive;color:var(--link);margin-bottom:14px}
+.steps li:nth-child(1)::before{transform:rotate(-12deg);transform-origin:0 100%}
+.steps li:nth-child(2)::before{transform:rotate(8deg);transform-origin:0 100%}
+.steps li:nth-child(3)::before{transform:rotate(-4deg);transform-origin:0 100%}
+code{font-size:.92em;overflow-wrap:anywhere}
+.copy{font:600 1rem/1.2 Schibsted,system-ui,sans-serif;margin-top:10px;padding:9px 13px;border-radius:8px;border:2px solid var(--link);background:none;color:var(--link);cursor:pointer}
+.install .note{margin:40px 0 0;color:var(--soft);max-width:64ch}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:40px 56px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650;font-size:1.2rem;padding:18px 0}
+details p{margin:0 0 22px;color:var(--soft);max-width:60ch}
+footer{margin-top:104px;border-top:1px solid var(--line);padding-block:36px 56px;display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--soft);font-size:1rem}
+footer p{margin:0 auto 0 0;max-width:52ch}
+@media (max-width:900px){
+.intro,.score,.faq{grid-template-columns:minmax(0,1fr);gap:44px}
+.intro{padding-top:32px}
+.steps{grid-template-columns:1fr 1fr}
+section{padding-top:80px}.install,footer{margin-top:80px}}
+@media (max-width:560px){
+.touch,.steps{grid-template-columns:minmax(0,1fr)}
+.demo{padding:18px}
+.captcha{height:136px;line-height:136px}
+.field{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.captcha.scanning::after{animation:none}}
 </style>
 </head>
 <body>
+<header class="hero">
+<div class="wrap">
+<div class="top">
+<a class="brand" href="./"><img src="icon.png" alt="" width="34" height="34">CaptchaFill</a>
+<nav aria-label="Main"><a href="#install">Install</a><a href="#questions">Questions</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">GitHub</a></nav>
+</div>
+<div class="intro">
+<div>
+<h1>The KLU ERP CAPTCHA, typed for you</h1>
+<p>A free browser extension for KL University students. It fills the code. You check it and sign in.</p>
+<div class="actions"><a class="button" href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download ZIP</a><a href="#install">See how to install it</a></div>
+</div>
+<div class="demo" role="group" aria-label="Demonstration">
+<button class="captcha" id="captcha" type="button" aria-label="Sample CAPTCHA. Press for a new one."><span style="--r:-9deg">m</span><span style="--r:7deg">i</span><span style="--r:-6deg">r</span><span style="--r:9deg">a</span><span style="--r:-8deg">d</span><span style="--r:6deg">o</span></button>
+<div class="field filled" id="field"><span class="typed" id="typed">mirado</span><span class="label" id="label" role="status">Check this code</span></div>
+<div class="tries">
+<button type="button" data-mode="clear" aria-pressed="true">Clear image</button>
+<button type="button" data-mode="unclear" aria-pressed="false">Unclear image</button>
+<button type="button" data-mode="wrong" aria-pressed="false">Rejected code</button>
+</div>
+<p class="hint">This is a demonstration with made-up codes. Click the image for another.</p>
+</div>
+</div>
+</div>
+</header>
+
 <main>
-<h1>CAPTCHA autofill for the KLU ERP login</h1>
-<p class="lead">CaptchaFill is a free browser extension for KL University students. It reads the CAPTCHA and types it. You check the code and sign in.</p>
-<p><a class="button" href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download ZIP</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">View on GitHub</a></p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="demo-dark.svg"><img src="demo.svg" width="1200" height="570" alt="Illustration: a tilted CAPTCHA is read and its code is typed into a sign-in form"></picture>
+<section class="wrap touch">
+<h2>It touches one image and one field</h2>
+<div><h3>What it uses</h3><ul>
+<li>The CAPTCHA image, to read its letters</li>
+<li>The CAPTCHA field, to fill in the code</li>
+<li>The field's appearance, to notice a rejected code</li></ul></div>
+<div><h3>What it never does</h3><ul>
+<li>Read or store your username or password</li>
+<li>Send images or codes to an outside service</li>
+<li>Submit the form or request a new CAPTCHA</li></ul></div>
+</section>
 
-<h2>How to install it</h2>
-<ol>
-<li>Download the ZIP and unzip it.</li>
-<li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
-<li>Choose Load unpacked and select the folder that contains <code>manifest.json</code>.</li>
-<li>Open or reload the login page.</li>
+<section class="wrap score">
+<div><h2>4 misread out of 5,000</h2>
+<p>That is the result on generated images in the same style the model learned from. Accuracy on the live portal has not been measured, so always check the code.</p>
+<p>When a letter is unclear, CaptchaFill leaves the field blank.</p></div>
+<figure>
+<svg viewBox="0 0 1000 500" role="img" aria-label="A grid of 5,000 squares with 4 circled">
+<defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="7" height="7" fill="currentColor"/></pattern></defs>
+<rect width="1000" height="500" fill="url(#p)"/>
+<g fill="var(--miss)"><rect x="221" y="131" width="8" height="8"/><rect x="471" y="391" width="8" height="8"/><rect x="681" y="81" width="8" height="8"/><rect x="861" y="311" width="8" height="8"/></g>
+<g fill="none" stroke="var(--miss)" stroke-width="5"><circle cx="225" cy="135" r="17"/><circle cx="475" cy="395" r="17"/><circle cx="685" cy="85" r="17"/><circle cx="865" cy="315" r="17"/></g>
+</svg>
+<figcaption>Each square stands for one test image. The circled ones show how many were misread.</figcaption>
+</figure>
+</section>
+
+<section class="install" id="install"><div class="wrap">
+<h2>Install it in four steps</h2>
+<ol class="steps">
+<li><h3>Download</h3><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Get the ZIP</a> and unzip it.</li>
+<li><h3>Open extensions</h3>Go to <code>chrome://extensions</code> and turn on Developer mode.<br><button class="copy" id="copy" type="button">Copy address</button></li>
+<li><h3>Load the folder</h3>Choose Load unpacked, then the folder that contains <code>manifest.json</code>.</li>
+<li><h3>Open the login page</h3>Reload it if it was already open.</li>
 </ol>
-<p>Edge, Brave, Opera and Vivaldi can load the same folder from their own extensions page.</p>
+<p class="note">Edge, Brave, Opera and Vivaldi can load the same folder from their own extensions page. Firefox and phones have not been tested yet.</p>
+</div></section>
 
+<section class="wrap faq" id="questions">
 <h2>Questions</h2>
-<h3>Can it see my password?</h3>
-<p>It does not read, store or send your username or password. The CAPTCHA is read inside your browser.</p>
-<h3>Does it sign me in?</h3>
-<p>No. It fills only the CAPTCHA field, and never submits the form.</p>
-<h3>What if it cannot read the CAPTCHA?</h3>
-<p>It leaves the field blank for you to type the code.</p>
-<h3>Is this an official KL University extension?</h3>
-<p>No. It is an independent open source project. Use it only where KLU's rules allow.</p>
-
-<footer><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/blob/main/docs/PRIVACY.md">Privacy</a> &nbsp; <a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/blob/main/SUPPORT.md">Support</a> &nbsp; <a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/blob/main/LICENSE">Apache 2.0 licence</a></footer>
+<div>
+<details open><summary>Can it see my password?</summary><p>It does not read, store or send your username or password. The CAPTCHA is read inside your browser.</p></details>
+<details><summary>Does it sign me in?</summary><p>No. It fills only the CAPTCHA field, and never submits the form.</p></details>
+<details><summary>What if the code is wrong?</summary><p>Click the CAPTCHA on the login page for a new one, and CaptchaFill will read that instead. You can also correct the code yourself.</p></details>
+<details><summary>Which sites does it run on?</summary><p>Only the KLU ERP at newerp.kluniversity.in and KL Sync at klhb.vercel.app, another project by the same maintainer.</p></details>
+<details><summary>Is this an official KL University extension?</summary><p>No. It is an independent open source project. Use it only where KLU's rules allow.</p></details>
+</div>
+</section>
 </main>
+
+<footer class="wrap">
+<p>CaptchaFill is an independent project and not an official KLU product.</p>
+<a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">GitHub</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/blob/main/docs/PRIVACY.md">Privacy</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/blob/main/SUPPORT.md">Support</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/blob/main/LICENSE">Licence</a>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const image = $("captcha"), field = $("field"), typed = $("typed"), label = $("label");
+  const modes = [...document.querySelectorAll("[data-mode]")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const pick = (set) => set[Math.floor(Math.random() * set.length)];
+  const wait = (ms) => still.matches ? Promise.resolve() : new Promise((r) => setTimeout(r, ms));
+  let turn = 0;
+
+  const newCode = () => Array.from({ length: 6 },
+    (_, i) => pick(i % 2 ? "aeiou" : "bcdfghkmnprstvw")).join("");
+
+  function draw(code, unclear) {
+    image.classList.toggle("unclear", unclear);
+    image.replaceChildren(...[...code].map((letter, i) => {
+      const span = document.createElement("span");
+      const size = unclear ? 14 + Math.random() * 12 : 4 + Math.random() * 7;
+      span.textContent = letter;
+      span.style.setProperty("--r", (i % 2 ? size : -size) + "deg");
+      if (unclear && i) span.style.setProperty("--m", "-.27em");
+      return span;
+    }));
+  }
+
+  async function play(mode) {
+    const mine = ++turn;
+    const code = newCode();
+    modes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    draw(code, mode === "unclear");
+    field.className = "field";
+    label.className = "label";
+    typed.textContent = label.textContent = "";
+    image.classList.remove("scanning");
+    await wait(350);
+    if (mine !== turn) return;
+    image.classList.add("scanning");
+    await wait(1000);
+    if (mine !== turn) return;
+    image.classList.remove("scanning");
+    if (mode === "unclear") {
+      label.classList.add("unsure");
+      label.textContent = "Type this one";
+      return;
+    }
+    const last = code[5] === "a" ? "o" : "a";
+    const answer = mode === "wrong" ? code.slice(0, 5) + last : code;
+    for (const letter of answer) {
+      typed.textContent += letter;
+      await wait(70);
+      if (mine !== turn) return;
+    }
+    field.classList.add("filled");
+    label.textContent = "Check this code";
+    if (mode !== "wrong") return;
+    await wait(1300);
+    if (mine !== turn) return;
+    field.className = "field rejected";
+    label.classList.add("wrong");
+    label.textContent = "Click image for a new code";
+  }
+
+  image.addEventListener("click", () => play("clear"));
+  modes.forEach((b) => b.addEventListener("click", () => play(b.dataset.mode)));
+  $("copy").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText("chrome://extensions");
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Copy it by hand";
+    }
+    setTimeout(() => { button.textContent = "Copy address"; }, 2000);
+  });
+  if (!still.matches) play("clear");
+})();
+</script>
 </body>
 </html>
