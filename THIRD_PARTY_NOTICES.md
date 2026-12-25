@@ -9,7 +9,7 @@
 
 ## SpicyRice font
 
-The README artwork, social preview and training images use shapes from SpicyRice, licensed under the SIL Open Font License 1.1. The font file is not included in this repository.
+The README artwork, social preview and training images use shapes from SpicyRice, licensed under the SIL Open Font License 1.1. An unmodified copy for the website is in `docs/fonts/`, with its licence.
 
 ## Yii 2
 
@@ -28,3 +28,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Schibsted Grotesk font
+
+The website uses an unmodified copy, licensed under the SIL Open Font License 1.1. The font and its licence are in `docs/fonts/`.
