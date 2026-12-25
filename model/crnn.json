@@ -3,5 +3,8 @@
   "img_w": 120,
   "img_h": 50,
   "model_kind": "crnn_ctc",
-  "blank_idx": 0
+  "blank_idx": 0,
+  "min_length": 4,
+  "max_length": 7,
+  "min_confidence": 0.9
 }

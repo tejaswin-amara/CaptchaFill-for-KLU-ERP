@@ -1,6 +1,6 @@
 {
   "name": "klu-erp-autofill",
-  "version": "1.0.4",
+  "version": "2.0.0",
   "private": true,
   "description": "On-device CAPTCHA autofill for KLU ERP and KL Sync, with structural and reproducible packaging checks.",
   "engines": {

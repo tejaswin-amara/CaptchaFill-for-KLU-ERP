@@ -1,368 +1,414 @@
-/* KLU ERP CAPTCHA Auto-Fill — local CRNN inference */
 (() => {
+  "use strict";
   if (window.__kluCaptchaSolverLoaded) return;
+  window.__kluCaptchaSolverLoaded = true;
 
-  ort.env.wasm.wasmPaths = chrome.runtime.getURL("lib/");
-  ort.env.wasm.numThreads = 1;
-
-  const IMG_SELECTORS = [
-    // KL Sync renders the upstream ERP image into its own login form.
+  const IMAGE_SELECTORS = [
     'img#kl-sync-captcha-image',
     'img#loginFormCaptcha-image',
     'img#loginform-verifycode-image',
     'img[src*="r=site/captcha"]',
     'img[src*="r=site%2Fcaptcha" i]',
-    'img[src*="captcha"]'
+    'img[src*="captcha"]',
   ];
   const INPUT_SELECTORS = [
-    // React-controlled KL Sync login field; input/change events are dispatched below.
     'input#captcha-field',
     'input#loginFormCaptcha',
     'input[name="LoginForm[captcha]"]',
     'input#loginform-verifycode',
     'input[name*="captcha" i]',
-    'input[placeholder*="verification" i]'
+    'input[placeholder*="verification" i]',
   ];
+  const DEFAULTS = { min_length: 4, max_length: 7, min_confidence: 0.9 };
+  const MAX_LOAD_FAILURES = 3;
+  const MIN_ALPHA_RANGE = 16;
 
-  let session = null;
-  let sessionInputName = null;
-  let sessionOutputName = null;
-  let meta = null;
-  let loadingPromise = null;
-  let tensorBuffer = null;
-  let drawCtx = null;
+  ort.env.wasm.wasmPaths = chrome.runtime.getURL("lib/");
+  ort.env.wasm.numThreads = 1;
 
-  let activeImage = null;
-  let activeInput = null;
-  let activeImageLoadHandler = null;
-  let activeInputHandler = null;
+  let image = null;
+  let input = null;
   let imageObserver = null;
-  let documentObserver = null;
+  let generation = 0;
+  let pending = false;
+  let solving = false;
+  let lastWritten = null;
+  let rejectionArmed = false;
+  let modelPromise = null;
+  let loadFailures = 0;
 
-  let isSolving = false;
-  let solveRequested = false;
-  let currentSolveGeneration = 0;
-  let lastSolvedSrc = "";
-  let lastWrittenValue = null;
-  let inputWasEdited = false;
-  let writingInput = false;
-
-  function imageSource(img) {
-    return img ? (img.currentSrc || img.src || "") : "";
+  // ---- Finding the image and field ----
+  function isShown(element, allowEmptyBox) {
+    if (!element.isConnected || element.hidden) return false;
+    if (element.getAttribute("aria-hidden") === "true") return false;
+    const style = window.getComputedStyle(element);
+    if (style.display === "none") return false;
+    if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+    if (parseFloat(style.opacity) === 0) return false;
+    if (allowEmptyBox) return true;
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.height > 0;
   }
 
-  function isVisible(el) {
-    if (!el || !el.isConnected || el.hidden) return false;
-    if (typeof el.getAttribute === "function" && el.getAttribute("aria-hidden") === "true") {
-      return false;
-    }
-    const style = typeof window.getComputedStyle === "function"
-      ? window.getComputedStyle(el)
-      : el.style;
-    if (style) {
-      if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") {
-        return false;
-      }
-      if (style.opacity !== undefined && style.opacity !== "" && Number(style.opacity) === 0) {
-        return false;
-      }
-    }
-    const rect = el.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
-  }
+  // An image can have no size until it loads, so bind it early.
+  const imageUsable = (el) => isShown(el, el.complete === false);
 
-  function findElementByPriority(selectors, isInput = false) {
+  const inputUsable = (el) =>
+    (el.type || "text").toLowerCase() === "text" &&
+    !el.disabled && !el.readOnly && isShown(el, false);
+
+  function findFirst(selectors, usable) {
     for (const selector of selectors) {
-      for (const el of document.querySelectorAll(selector)) {
-        if (!isVisible(el)) continue;
-        if (isInput) {
-          const inputType = typeof el.type === "string" && el.type ? el.type.toLowerCase() : "text";
-          if (inputType !== "text" || el.disabled || el.readOnly) continue;
-        }
-        return el;
+      for (const element of document.querySelectorAll(selector)) {
+        if (usable(element)) return element;
       }
     }
     return null;
   }
 
-  function requestSolve() {
-    currentSolveGeneration += 1;
-    solveRequested = true;
-    if (!isSolving) void drainSolves();
-  }
+  const sourceOf = (el) => el.currentSrc || el.src || "";
 
-  function onImageLoad() {
-    if (activeImage && this === activeImage) {
-      lastSolvedSrc = "";
-      requestSolve();
-    }
-  }
+  // Only an empty field, or our own earlier text, may be replaced.
+  const canWrite = (el) =>
+    el.value === "" || (lastWritten !== null && el.value === lastWritten);
 
-  function onImageSourceChange() {
-    lastSolvedSrc = "";
-    requestSolve();
-  }
-
-  function onInputChange() {
-    if (!writingInput) {
-      inputWasEdited = Boolean(activeInput && activeInput.value !== "");
-    }
-  }
-
-  function bindImage(nextImage) {
-    if (activeImage === nextImage) return false;
-
-    if (activeImage) {
-      if (activeImageLoadHandler) {
-        activeImage.removeEventListener("load", activeImageLoadHandler);
-      }
-      if (imageObserver) imageObserver.disconnect();
-    }
-
-    activeImage = nextImage;
-    activeImageLoadHandler = null;
-
-    if (activeImage) {
-      activeImageLoadHandler = onImageLoad;
-      activeImage.addEventListener("load", activeImageLoadHandler);
-      if (imageObserver) {
-        imageObserver.observe(activeImage, { attributes: true, attributeFilter: ["src", "srcset"] });
-      }
-    }
-
-    lastSolvedSrc = "";
-    return true;
-  }
-
-  function bindInput(nextInput) {
-    if (activeInput === nextInput) return false;
-
-    if (activeInput && activeInputHandler) {
-      activeInput.removeEventListener("input", activeInputHandler);
-      activeInput.removeEventListener("change", activeInputHandler);
-    }
-
-    activeInput = nextInput;
-    activeInputHandler = null;
-    lastWrittenValue = null;
-    inputWasEdited = false;
-
-    if (activeInput) {
-      activeInputHandler = onInputChange;
-      activeInput.addEventListener("input", activeInputHandler);
-      activeInput.addEventListener("change", activeInputHandler);
-    }
-    return true;
-  }
-
-  function reconcileDom() {
-    const nextImage = findElementByPriority(IMG_SELECTORS, false);
-    const nextInput = findElementByPriority(INPUT_SELECTORS, true);
-    const imageChanged = bindImage(nextImage);
-    const inputChanged = bindInput(nextInput);
-    if (imageChanged || inputChanged) requestSolve();
-  }
-
-  async function ensureModel() {
-    if (session) return;
-    if (!loadingPromise) {
-      loadingPromise = (async () => {
-        const response = await fetch(chrome.runtime.getURL("model/crnn.json"));
-        if (!response.ok) throw new Error(`Metadata fetch failed: ${response.status}`);
-        const loadedMeta = await response.json();
-        if (!loadedMeta || typeof loadedMeta !== "object" || Array.isArray(loadedMeta)) {
-          throw new Error("Invalid model metadata object");
-        }
-        const { img_w: width, img_h: height, alphabet, blank_idx: blankIndex, model_kind: modelKind } = loadedMeta;
-        if (!Number.isSafeInteger(width) || width <= 0 || width > 2048 ||
-            !Number.isSafeInteger(height) || height <= 0 || height > 2048) {
-          throw new Error("Invalid model image dimensions");
-        }
-        if (typeof alphabet !== "string" || alphabet.length === 0 || new Set(alphabet).size !== alphabet.length) {
-          throw new Error("Invalid model alphabet");
-        }
-        if (!Number.isSafeInteger(blankIndex) || blankIndex < 0 || blankIndex > alphabet.length) {
-          throw new Error("Invalid model blank index");
-        }
-        if (modelKind !== "crnn_ctc") throw new Error("Unsupported model kind");
-
-        const canvas = typeof OffscreenCanvas !== "undefined"
-          ? new OffscreenCanvas(width, height)
-          : Object.assign(document.createElement("canvas"), { width, height });
-        const context = canvas.getContext("2d", { willReadFrequently: true });
-        if (!context) throw new Error("Canvas 2D context is unavailable");
-
-        const createdSession = await ort.InferenceSession.create(
-          chrome.runtime.getURL("model/crnn.onnx"),
-          { executionProviders: ["wasm"] }
-        );
-        if (!Array.isArray(createdSession.inputNames) || createdSession.inputNames.length !== 1 ||
-            !Array.isArray(createdSession.outputNames) || createdSession.outputNames.length !== 1) {
-          await createdSession.release?.();
-          throw new Error("The model must expose exactly one input and one output");
-        }
-
-        sessionInputName = createdSession.inputNames[0];
-        sessionOutputName = createdSession.outputNames[0];
-        meta = loadedMeta;
-        tensorBuffer = new Float32Array(width * height);
-        drawCtx = context;
-        session = createdSession;
-      })().catch((error) => {
-        loadingPromise = null;
-        meta = null;
-        tensorBuffer = null;
-        drawCtx = null;
-        session = null;
-        sessionInputName = null;
-        sessionOutputName = null;
-        throw error;
-      });
-    }
-    await loadingPromise;
-  }
-
-  function imageToTensor(img) {
-    const width = meta.img_w;
-    const height = meta.img_h;
-    drawCtx.clearRect(0, 0, width, height);
-    drawCtx.drawImage(img, 0, 0, width, height);
-    const rgba = drawCtx.getImageData(0, 0, width, height).data;
-    if (!rgba || rgba.length !== width * height * 4) {
-      throw new Error("Unexpected canvas pixel buffer length");
-    }
-    // Preserve the existing alpha-channel preprocessing until the model's
-    // training-time preprocessing contract can be independently established.
-    for (let sourceIndex = 3, targetIndex = 0; sourceIndex < rgba.length; sourceIndex += 4, targetIndex++) {
-      tensorBuffer[targetIndex] = rgba[sourceIndex] / 255;
-    }
-    return new ort.Tensor("float32", tensorBuffer, [1, 1, height, width]);
-  }
-
-  function ctcGreedyDecode(logits, timeSteps, classCount, alphabet, blankIndex) {
-    if (!Number.isSafeInteger(timeSteps) || timeSteps <= 0 ||
-        !Number.isSafeInteger(classCount) || classCount !== alphabet.length + 1 ||
-        !Number.isSafeInteger(blankIndex) || blankIndex < 0 || blankIndex >= classCount ||
-        !logits || logits.length !== timeSteps * classCount) {
-      throw new Error("Invalid CTC output contract");
-    }
-
-    let result = "";
-    let previousIndex = -1;
-    for (let time = 0; time < timeSteps; time++) {
-      const offset = time * classCount;
-      let bestIndex = 0;
-      let bestValue = Number(logits[offset]);
-      if (!Number.isFinite(bestValue)) throw new Error("Non-finite CTC logit");
-      for (let classIndex = 1; classIndex < classCount; classIndex++) {
-        const value = Number(logits[offset + classIndex]);
-        if (!Number.isFinite(value)) throw new Error("Non-finite CTC logit");
-        if (value > bestValue) {
-          bestValue = value;
-          bestIndex = classIndex;
-        }
-      }
-      if (bestIndex !== blankIndex && bestIndex !== previousIndex) {
-        const characterIndex = bestIndex > blankIndex ? bestIndex - 1 : bestIndex;
-        result += alphabet[characterIndex];
-      }
-      previousIndex = bestIndex;
-    }
-    return result;
-  }
-
-  function fillInput(element, value) {
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    if (setter) setter.call(element, value);
-    else element.value = value;
-    writingInput = true;
-    try {
-      element.dispatchEvent(new Event("input", { bubbles: true }));
-      element.dispatchEvent(new Event("change", { bubbles: true }));
-    } finally {
-      writingInput = false;
-    }
-  }
-
-  function operationIsCurrent(generation, image, input, source, inputValue) {
-    reconcileDom();
-    return generation === currentSolveGeneration &&
-      image === activeImage && input === activeInput &&
-      image.isConnected && input.isConnected &&
-      imageSource(image) === source &&
-      input.value === inputValue && !inputWasEdited;
-  }
-
-  async function drainSolves() {
-    if (isSolving) return;
-    isSolving = true;
-
-    try {
-      while (solveRequested) {
-        solveRequested = false;
-        const generation = currentSolveGeneration;
-        reconcileDom();
-        const image = activeImage;
-        const input = activeInput;
-        if (!image || !input || !image.isConnected || !input.isConnected ||
-            !image.complete || image.naturalWidth === 0) continue;
-
-        const source = imageSource(image);
-        if (!source) continue;
-        const inputValueAtStart = input.value;
-        const inputMayBeWritten = !inputWasEdited &&
-          (inputValueAtStart === "" || inputValueAtStart === lastWrittenValue);
-        if (!inputMayBeWritten) continue;
-        if (source === lastSolvedSrc && inputValueAtStart === lastWrittenValue) continue;
-
-        try {
-          await ensureModel();
-          if (!operationIsCurrent(generation, image, input, source, inputValueAtStart)) continue;
-
-          const tensor = imageToTensor(image);
-          if (!operationIsCurrent(generation, image, input, source, inputValueAtStart)) continue;
-
-          const output = await session.run({ [sessionInputName]: tensor });
-          if (!operationIsCurrent(generation, image, input, source, inputValueAtStart)) continue;
-          const logits = output?.[sessionOutputName];
-          if (!logits || !Array.isArray(logits.dims) || logits.dims.length !== 3) {
-            throw new Error("Invalid ONNX output tensor");
-          }
-          const [batchSize, timeSteps, classCount] = logits.dims;
-          if (batchSize !== 1 || classCount !== meta.alphabet.length + 1 ||
-              !logits.data || logits.data.length !== timeSteps * classCount) {
-            throw new Error("Unexpected ONNX output dimensions");
-          }
-          const code = ctcGreedyDecode(logits.data, timeSteps, classCount, meta.alphabet, meta.blank_idx);
-
-          if (code.length >= 4 && code.length <= 7 && code.length <= timeSteps &&
-              operationIsCurrent(generation, image, input, source, inputValueAtStart) &&
-              !inputWasEdited && (input.value === "" || input.value === lastWrittenValue)) {
-            fillInput(input, code);
-            lastWrittenValue = code;
-            lastSolvedSrc = source;
-          }
-        } catch (error) {
-          console.error("[KLU-Captcha]", error);
-        }
-      }
-    } finally {
-      isSolving = false;
-      if (solveRequested) queueMicrotask(() => { void drainSolves(); });
-    }
-  }
-
-  imageObserver = new MutationObserver(onImageSourceChange);
-  documentObserver = new MutationObserver(reconcileDom);
-  if (document.documentElement) {
-    documentObserver.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
+  function bindImage(next) {
+    if (image) image.removeEventListener("load", requestSolve);
+    if (imageObserver) imageObserver.disconnect();
+    imageObserver = null;
+    image = next;
+    if (!image) return;
+    image.addEventListener("load", requestSolve);
+    imageObserver = new MutationObserver(requestSolve);
+    imageObserver.observe(image, {
       attributes: true,
-      attributeFilter: ["id", "name", "type", "placeholder", "disabled", "readonly", "hidden", "class", "style"]
+      attributeFilter: ["src", "srcset"],
     });
   }
 
-  reconcileDom();
-  window.__kluCaptchaSolverLoaded = true;
+  function bindInput(next) {
+    if (input) {
+      input.removeEventListener("input", onEdit);
+      input.removeEventListener("change", onEdit);
+    }
+    input = next;
+    lastWritten = null;
+    if (!input) return;
+    input.addEventListener("input", onEdit);
+    input.addEventListener("change", onEdit);
+  }
+
+  function onEdit() {
+    if (input && input.value !== lastWritten) status.hide();
+  }
+
+  function refresh() {
+    const nextImage = findFirst(IMAGE_SELECTORS, imageUsable);
+    const nextInput = findFirst(INPUT_SELECTORS, inputUsable);
+    const changed = nextImage !== image || nextInput !== input;
+    if (nextImage !== image) bindImage(nextImage);
+    if (nextInput !== input) bindInput(nextInput);
+    if (!image || !input) status.hide();
+    if (changed) requestSolve();
+    status.place();
+    watchRejection();
+  }
+
+  // ---- Status label ----
+  // Lives in a shadow root on <html>, so it never alters the site's own form.
+  const status = (() => {
+    const root = document.documentElement;
+    if (!root || typeof root.appendChild !== "function") {
+      return { show() {}, hide() {}, place() {}, active: false };
+    }
+    const STATES = {
+      reading: ["Reading", "#35101C", "#FFFFFF"],
+      filled: ["Check this code", "#0E5A52", "#FFFFFF"],
+      unsure: ["Type this one", "#F5B83D", "#2B1D00"],
+      rejected: ["Click image for a new code", "#A3243B", "#FFFFFF"],
+      failed: ["Reader unavailable, type it", "#F5B83D", "#2B1D00"],
+    };
+    let label = null;
+    let visible = false;
+
+    function build() {
+      const host = document.createElement("div");
+      host.style.cssText =
+        "position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647";
+      const shadow = host.attachShadow({ mode: "closed" });
+      label = document.createElement("div");
+      label.setAttribute("role", "status");
+      label.style.cssText =
+        "position:fixed;display:none;box-sizing:border-box;padding:4px 9px;" +
+        "border-radius:5px;font:600 12px/1.35 system-ui,sans-serif;" +
+        "white-space:nowrap;pointer-events:none";
+      shadow.appendChild(label);
+      root.appendChild(host);
+    }
+
+    function place() {
+      if (!visible || !label || !input) return;
+      const field = input.getBoundingClientRect();
+      const own = label.getBoundingClientRect();
+      // Sit inside the field, or just above it when the field is narrow.
+      const fits = field.width >= own.width + 130;
+      label.style.left = Math.max(4, field.right - own.width - 10) + "px";
+      label.style.top = fits
+        ? field.top + (field.height - own.height) / 2 + "px"
+        : field.top - own.height - 4 + "px";
+    }
+
+    function show(name) {
+      if (!label) build();
+      const [text, background, color] = STATES[name];
+      label.style.background = background;
+      label.style.color = color;
+      label.style.display = "block";
+      if (label.textContent !== text) label.textContent = text;
+      visible = true;
+      place();
+    }
+
+    function hide() {
+      visible = false;
+      if (label) label.style.display = "none";
+    }
+
+    window.addEventListener("scroll", place, { capture: true, passive: true });
+    window.addEventListener("resize", place, { passive: true });
+    return { show, hide, place, active: true };
+  })();
+
+  // ---- Rejected codes: tell the user, never request a new image ----
+  function isReddish(color) {
+    const parts = /^rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/.exec(color || "");
+    if (!parts) return false;
+    const [r, g, b] = parts.slice(1).map(Number);
+    return r > 100 && r > g * 1.6 && r > b * 1.6;
+  }
+
+  function looksRejected() {
+    if (!input) return false;
+    if (input.getAttribute("aria-invalid") === "true") return true;
+    return isReddish(window.getComputedStyle(input).borderTopColor);
+  }
+
+  let rejectionTimer = 0;
+  function watchRejection() {
+    if (!status.active) return;
+    clearTimeout(rejectionTimer);
+    // Wait for the site's border colour transition to finish.
+    rejectionTimer = setTimeout(() => {
+      if (!input || input.value === "") return;
+      if (!looksRejected()) rejectionArmed = true;
+      else if (rejectionArmed) status.show("rejected");
+    }, 350);
+  }
+
+  // ---- Model ----
+  function checkMetadata(raw) {
+    if (!raw || typeof raw !== "object") throw new Error("Invalid model metadata");
+    const meta = { ...DEFAULTS, ...raw };
+    const size = (n) => Number.isSafeInteger(n) && n >= 1 && n <= 2048;
+    const letters = typeof meta.alphabet === "string" ? [...meta.alphabet] : [];
+    const valid =
+      meta.model_kind === "crnn_ctc" &&
+      size(meta.img_w) && size(meta.img_h) &&
+      letters.length > 0 && new Set(letters).size === letters.length &&
+      Number.isSafeInteger(meta.blank_idx) &&
+      meta.blank_idx >= 0 && meta.blank_idx <= letters.length &&
+      size(meta.min_length) && size(meta.max_length) &&
+      meta.min_length <= meta.max_length &&
+      meta.min_confidence >= 0 && meta.min_confidence <= 1;
+    if (!valid) throw new Error("Invalid model metadata");
+    return { ...meta, letters };
+  }
+
+  async function createModel() {
+    const response = await fetch(chrome.runtime.getURL("model/crnn.json"));
+    if (!response.ok) throw new Error("Model metadata: HTTP " + response.status);
+    const meta = checkMetadata(await response.json());
+
+    let canvas;
+    if (typeof OffscreenCanvas === "function") {
+      canvas = new OffscreenCanvas(meta.img_w, meta.img_h);
+    } else {
+      canvas = document.createElement("canvas");
+      canvas.width = meta.img_w;
+      canvas.height = meta.img_h;
+    }
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("Canvas is unavailable");
+
+    const session = await ort.InferenceSession.create(
+      chrome.runtime.getURL("model/crnn.onnx"),
+      { executionProviders: ["wasm"] },
+    );
+    if (session.inputNames.length !== 1 || session.outputNames.length !== 1) {
+      if (typeof session.release === "function") await session.release();
+      throw new Error("Unexpected model inputs or outputs");
+    }
+    return { meta, context, session };
+  }
+
+  function loadModel() {
+    if (!modelPromise) {
+      modelPromise = createModel().catch((error) => {
+        modelPromise = null;
+        loadFailures += 1;
+        throw error;
+      });
+    }
+    return modelPromise;
+  }
+
+  // The model reads letter shapes from transparency, so colour is ignored.
+  function toTensor(source, { meta, context }) {
+    const { img_w: width, img_h: height } = meta;
+    context.clearRect(0, 0, width, height);
+    context.drawImage(source, 0, 0, width, height);
+    const { data } = context.getImageData(0, 0, width, height);
+    const values = new Float32Array(width * height);
+    let low = 255;
+    let high = 0;
+    for (let i = 0; i < values.length; i += 1) {
+      const alpha = data[i * 4 + 3];
+      if (alpha < low) low = alpha;
+      if (alpha > high) high = alpha;
+      values[i] = alpha / 255;
+    }
+    if (high - low < MIN_ALPHA_RANGE) return null; // opaque or empty image
+    return new ort.Tensor("float32", values, [1, 1, height, width]);
+  }
+
+  // Greedy CTC. Confidence is that of the least certain letter.
+  function decode(output, meta) {
+    const classes = meta.letters.length + 1;
+    const dims = output && output.dims;
+    if (!dims || dims.length !== 3 || dims[0] !== 1 || dims[2] !== classes ||
+        output.data.length !== dims[1] * classes) {
+      throw new Error("Unexpected model output shape");
+    }
+    const found = [];
+    let previous = meta.blank_idx;
+    for (let step = 0; step < dims[1]; step += 1) {
+      const row = output.data.slice(step * classes, (step + 1) * classes);
+      let best = 0;
+      for (let k = 0; k < classes; k += 1) {
+        if (!Number.isFinite(row[k])) throw new Error("Model output is not finite");
+        if (row[k] > row[best]) best = k;
+      }
+      if (best !== meta.blank_idx) {
+        let total = 0;
+        for (let k = 0; k < classes; k += 1) total += Math.exp(row[k] - row[best]);
+        const probability = 1 / total;
+        if (best !== previous) {
+          const letter = meta.letters[best > meta.blank_idx ? best - 1 : best];
+          found.push({ letter, probability });
+        } else {
+          const last = found[found.length - 1];
+          last.probability = Math.max(last.probability, probability);
+        }
+      }
+      previous = best;
+    }
+    return {
+      text: found.map((item) => item.letter).join(""),
+      confidence: found.reduce((low, item) => Math.min(low, item.probability), 1),
+    };
+  }
+
+  // ---- Solving: one at a time, newest image wins ----
+  function setValue(text) {
+    const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    lastWritten = text;
+    set.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function requestSolve() {
+    generation += 1;
+    pending = true;
+    drain();
+  }
+
+  async function drain() {
+    if (solving) return;
+    solving = true;
+    try {
+      while (pending) {
+        pending = false;
+        await solve();
+      }
+    } finally {
+      solving = false;
+    }
+  }
+
+  async function solve() {
+    if (!image || !input || !image.complete || image.naturalWidth === 0) return;
+    if (!canWrite(input)) return;
+    if (loadFailures >= MAX_LOAD_FAILURES) {
+      status.show("failed");
+      return;
+    }
+    const job = { generation, image, input, source: sourceOf(image) };
+    const isCurrent = () => {
+      refresh();
+      return job.generation === generation && job.image === image &&
+        job.input === input && job.source === sourceOf(image) && canWrite(input);
+    };
+
+    try {
+      status.show("reading");
+      const model = await loadModel();
+      if (!isCurrent()) return;
+      const tensor = toTensor(image, model);
+      let result = null;
+      if (tensor) {
+        const { session, meta } = model;
+        const outputs = await session.run({ [session.inputNames[0]]: tensor });
+        if (!isCurrent()) return;
+        const { text, confidence } = decode(outputs[session.outputNames[0]], meta);
+        if (text.length >= meta.min_length && text.length <= meta.max_length &&
+            confidence >= meta.min_confidence) {
+          result = text;
+        }
+      }
+      if (result === null) {
+        if (input.value !== "") setValue(""); // remove our stale text
+        status.show("unsure");
+        return;
+      }
+      rejectionArmed = !looksRejected();
+      setValue(result);
+      status.show("filled");
+    } catch (error) {
+      console.error("[KLU Auto-Fill]", error);
+      status.show("failed");
+    }
+  }
+
+  // ---- Start ----
+  let refreshQueued = false;
+  function queueRefresh() {
+    if (refreshQueued) return;
+    refreshQueued = true;
+    const run = () => {
+      refreshQueued = false;
+      refresh();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else run();
+  }
+
+  new MutationObserver(queueRefresh).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["id", "name", "type", "placeholder", "disabled",
+      "readonly", "hidden", "class", "style", "aria-invalid"],
+  });
+  refresh();
 })();
