@@ -6,7 +6,8 @@ Bug reports, fixes, tests and clearer documentation are all welcome. Read the [R
 
 Please do not add:
 
-- automatic form submission, or automatic requests for new CAPTCHAs
+- automatic form submission
+- new CAPTCHA requests beyond the capped click after a rejection
 - collection of passwords, codes or student data
 - tracking, remote recognition or other network calls
 - extra sites or browser permissions without a clear reason
@@ -24,7 +25,7 @@ You need Node.js 20 or newer and Python 3.10 or newer. There is nothing to build
 
 ```bash
 npm run check
-python scripts/package_extension.py --output dist/klu-erp-autofill.zip
+python scripts/package_extension.py --output dist/captchafill-for-klu-erp.zip
 ```
 
 - Check that a code is filled, and that an unclear image leaves the field blank.

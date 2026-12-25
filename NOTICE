@@ -4,7 +4,9 @@ Copyright 2026 Tejaswin Amara
 
 The Apache License, Version 2.0, applies to original project code and documentation authored for this repository by the copyright holder, subject to the scope and rights described in THIRD_PARTY_NOTICES.md.
 
-Third-party runtime libraries, model files, metadata, icons, and other bundled assets may have separate copyright owners and license terms. This NOTICE does not grant rights to third-party materials. Verify the provenance and license of each such component before reuse or redistribution.
+Third-party runtime libraries and fonts have their own copyright owners and licence terms, listed in THIRD_PARTY_NOTICES.md. This NOTICE does not grant rights to third-party materials.
+
+The recognition model, its metadata, the icons and the artwork state no separate licence. The Apache License above covers code and documentation only.
 
 This project is not affiliated with or endorsed by KL University. Names and marks are used only to identify the intended website and project context.
 

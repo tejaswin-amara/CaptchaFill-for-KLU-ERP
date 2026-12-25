@@ -4,7 +4,19 @@ Notable project changes are documented here. Entries describe repository changes
 
 ## [Unreleased]
 
-No unreleased changes are documented yet.
+- When the page says a filled code is wrong, the extension now clicks the CAPTCHA and reads the new one, up to 3 times in a row. It still never submits the form.
+- Removed the "Click image for a new code" label.
+- Removed the "Scan it again" button from the website. The scan can still be replayed by clicking it, or from the keyboard.
+- Fixed website problems: typed text cleared by a late font, the pause button showing the wrong word, the letter wall stretching, and the sample button's spoken name.
+- A code you retype yourself is never replaced.
+- The CAPTCHA is still read after the field is briefly disabled or hidden, or when the site changes the letter case.
+- An old code is removed when you leave the page, or when the new image is slow, broken or cannot be read.
+- Forms shown in dialogs or with animations are now noticed.
+- A rejection is no longer missed when the field or form reappears.
+- "Reading" no longer appears over your typing, and labels stay beside a moving field.
+- More unclear codes are left blank for you to type.
+- The release ZIP now includes the notices for code inside ONNX Runtime, is named `captchafill-for-klu-erp.zip`, and has the same checksum on Windows and Linux.
+- Added tests that fail if the extension gains new permissions, network calls or a form submit, or if the model or runtime files change.
 
 ## [2.1.2]
 
@@ -17,12 +29,15 @@ No unreleased changes are documented yet.
 ## [2.1.1]
 
 - Removed the label shown after a code is filled.
+- Redesigned the link preview image.
+- Improved the website's search details and added common questions to it.
 
 ## [2.1.0]
 
 - Renamed the extension from KLU ERP Auto-Fill to CaptchaFill for KLU ERP.
 - Added a new icon, label colours, animated banner and demo.
 - Redesigned the README with light and dark artwork.
+- Added a project website, then redesigned it with 3D artwork.
 
 ## [2.0.0]
 

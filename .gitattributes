@@ -1,0 +1,9 @@
+# The same bytes on every system, so the release ZIP is reproducible.
+* text=auto eol=lf
+*.onnx binary
+*.wasm binary
+*.png binary
+*.webp binary
+*.mp4 binary
+*.ttf binary
+*.zip binary

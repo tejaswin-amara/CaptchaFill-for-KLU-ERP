@@ -5,8 +5,9 @@
 | Problem | Try this |
 | --- | --- |
 | Nothing happens | Reload the extension, then reload the login page. |
+| "Reading" appears | Wait. It shows when reading takes longer than 0.6 seconds, usually the first time. |
 | "Type this one" appears | The image was unclear. Type the code yourself. |
-| "Click image for a new code" appears | The site rejected the code. Click the CAPTCHA image. |
+| The code is rejected and the CAPTCHA does not change | Click the CAPTCHA image. |
 | "Reader unavailable, type it" appears | Reload the page. If it continues, download the extension again and keep all its folders. |
 | Codes are often wrong | Report it, and say which letters were confused. |
 

@@ -17,6 +17,19 @@ packager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(packager)
 
 
+# Written out by hand, so dropping a file from the packager's own list fails.
+SHIPPED = {
+    "manifest.json", "content.js",
+    "README.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "SECURITY.md",
+    "SUPPORT.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md",
+    "assets/readme-banner.svg", "assets/readme-banner-dark.svg", "assets/download.svg",
+    "docs/PRIVACY.md",
+    "icons/icon16.png", "icons/icon48.png", "icons/icon128.png",
+    "lib/ort.min.js", "lib/ort-wasm-simd.wasm", "lib/ORT-ThirdPartyNotices.txt",
+    "model/crnn.json", "model/crnn.onnx",
+}
+
+
 class PackageExtensionTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -62,6 +75,10 @@ class PackageExtensionTests(unittest.TestCase):
             self.assertFalse(any(name.startswith(".github/") for name in names))
             self.assertFalse(any(name.startswith("tests/") for name in names))
             self.assertFalse(any(name.startswith("scripts/") for name in names))
+
+    def test_release_list_is_the_expected_set_of_files(self) -> None:
+        self.assertEqual(set(packager.RELEASE_FILES), SHIPPED)
+        self.assertEqual(len(packager.RELEASE_FILES), len(SHIPPED), "a file is listed twice")
 
     def test_manifest_references_are_present_in_archive(self) -> None:
         with self.build_archive() as archive:
@@ -111,6 +128,33 @@ class PackageExtensionTests(unittest.TestCase):
         }), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "not in release allowlist: unlisted.js"):
             packager.load_release_files(root)
+
+    def test_every_kind_of_manifest_reference_must_be_shipped(self) -> None:
+        cases = {
+            "css": {"content_scripts": [{"css": ["gone.css"]}]},
+            "service worker": {"background": {"service_worker": "gone.js"}},
+            "background scripts": {"background": {"scripts": ["gone.js"]}},
+            "popup": {"action": {"default_popup": "gone.html"}},
+            "one toolbar icon": {"action": {"default_icon": "gone.png"}},
+            "sized toolbar icons": {"action": {"default_icon": {"16": "gone.png"}}},
+            "options page": {"options_page": "gone.html"},
+            "options ui": {"options_ui": {"page": "gone.html"}},
+        }
+        root = self.fixture_root()
+        for name, manifest in cases.items():
+            with self.subTest(name):
+                (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "not in release allowlist: gone"):
+                    packager.load_release_files(root)
+
+    def test_version_without_a_changelog_entry_is_rejected(self) -> None:
+        root = self.fixture_root()
+        (root / "manifest.json").write_text(json.dumps({"version": "9.9.9"}), encoding="utf-8")
+        (root / "CHANGELOG.md").write_text("## [9.9.90]\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "no CHANGELOG.md entry for 9.9.9"):
+            packager.load_release_files(root)
+        (root / "CHANGELOG.md").write_text("# Changelog\n\n## [9.9.9]\n", encoding="utf-8")
+        packager.load_release_files(root)
 
     def test_invalid_manifest_json_is_rejected(self) -> None:
         root = self.fixture_root()
@@ -204,6 +248,16 @@ class PackageExtensionTests(unittest.TestCase):
         self.assertEqual(sidecar.read_bytes(), b"previous-sidecar")
         self.assertFalse(output.with_name(f".{output.name}.lock").exists())
         self.assertFalse(list(self.temp_root.glob(".*.tmp")))
+
+    def test_archive_entries_carry_no_time_or_machine_details(self) -> None:
+        # Two builds a moment apart can match by luck, so check what is stored.
+        with self.build_archive() as archive:
+            entries = archive.infolist()
+            self.assertEqual([e.filename for e in entries], sorted(e.filename for e in entries))
+            for entry in entries:
+                self.assertEqual(entry.date_time, (2020, 1, 1, 0, 0, 0), entry.filename)
+                self.assertEqual(entry.create_system, 3, entry.filename)
+                self.assertEqual(entry.external_attr, 0o100644 << 16, entry.filename)
 
     def test_archive_is_byte_for_byte_deterministic(self) -> None:
         root = self.fixture_root()

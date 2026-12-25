@@ -6,12 +6,13 @@ CaptchaFill reads CAPTCHA images inside your browser. It does not send them, you
 
 - the CAPTCHA image, to read its letters
 - the CAPTCHA field, to check whether it is empty and to fill it
-- the field's appearance, to show a label when the site rejects a code
+- the field's appearance and the text around it (its form, or the whole login page if there is no form), to tell when the site rejects a code. This text is not stored or sent
+- a click on the CAPTCHA image, so the site sends a new one after a rejection
 
 ## What it does not do
 
 - read, store or send usernames, passwords, cookies or student records
-- submit the login form or request a new CAPTCHA
+- submit the login form
 - keep CAPTCHA images or codes
 - use analytics or tracking
 

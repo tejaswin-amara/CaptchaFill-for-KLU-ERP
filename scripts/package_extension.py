@@ -33,6 +33,7 @@ RELEASE_FILES = (
     "icons/icon128.png",
     "lib/ort.min.js",
     "lib/ort-wasm-simd.wasm",
+    "lib/ORT-ThirdPartyNotices.txt",
     "model/crnn.json",
     "model/crnn.onnx",
 )
@@ -81,10 +82,34 @@ def _validate_manifest_references(files: dict[str, bytes]) -> None:
     for group in manifest.get("web_accessible_resources") or []:
         if isinstance(group, dict):
             referenced.extend(group.get("resources") or [])
+    for group in manifest.get("content_scripts") or []:
+        if isinstance(group, dict):
+            referenced.extend(group.get("css") or [])
+    background = manifest.get("background") or {}
+    referenced.extend(background.get("scripts") or [])
+    action = manifest.get("action") or {}
+    icon = action.get("default_icon")
+    referenced.extend(icon.values() if isinstance(icon, dict) else [icon] if icon else [])
+    referenced.extend(
+        page
+        for page in (
+            background.get("service_worker"),
+            action.get("default_popup"),
+            manifest.get("options_page"),
+            (manifest.get("options_ui") or {}).get("page"),
+        )
+        if page
+    )
 
     for ref in referenced:
         if not isinstance(ref, str) or ref not in files:
             raise ValueError(f"Manifest references file not in release allowlist: {ref}")
+
+    version = manifest.get("version")
+    if version and "CHANGELOG.md" in files:
+        heading = f"## [{version}]".encode("utf-8")
+        if heading not in files["CHANGELOG.md"]:
+            raise ValueError(f"There is no CHANGELOG.md entry for {version}")
 
 
 def load_release_files(
@@ -254,8 +279,8 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "dist" / "klu-erp-autofill.zip",
-        help="Output ZIP path (default: dist/klu-erp-autofill.zip)",
+        default=ROOT / "dist" / "captchafill-for-klu-erp.zip",
+        help="Output ZIP path (default: dist/captchafill-for-klu-erp.zip)",
     )
     args = parser.parse_args()
     try:

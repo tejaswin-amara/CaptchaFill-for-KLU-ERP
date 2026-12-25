@@ -22,6 +22,12 @@
   const DEFAULTS = { min_length: 4, max_length: 7, min_confidence: 0.9 };
   const MAX_LOAD_FAILURES = 3;
   const MIN_ALPHA_RANGE = 16;
+  // Each letter can look certain while another may be missing, so the whole
+  // code needs to be likely too. This only ever leaves more fields blank.
+  const MIN_CODE_PROBABILITY = 0.7;
+  const MAX_NEW_IMAGES = 3; // in a row, with nothing done by the user
+  const WRONG_CODE =
+    /(verification code|captcha)\b.{0,40}\b(incorrect|invalid|wrong)|\b(incorrect|invalid|wrong)\b.{0,20}\b(verification code|captcha)/i;
 
   ort.env.wasm.wasmPaths = chrome.runtime.getURL("lib/");
   ort.env.wasm.numThreads = 1;
@@ -33,7 +39,16 @@
   let pending = false;
   let solving = false;
   let lastWritten = null;
+  const written = new WeakMap(); // field -> our text, kept while it is unbound
   let rejectionArmed = false;
+  let newImagesAsked = 0;
+  let filledSinceAsk = false;
+  let filledField = null;
+  let filledFrom = ""; // address of the image our code was read from
+  let staleTimer = 0;
+  let imageSeq = 0; // counts images that loaded or changed address
+  let filledSeq = -1;
+  let filledImage = null;
   let modelPromise = null;
   let loadFailures = 0;
 
@@ -73,17 +88,25 @@
     el.value === "" || (lastWritten !== null && el.value === lastWritten);
 
   function bindImage(next) {
-    if (image) image.removeEventListener("load", requestSolve);
+    if (image) image.removeEventListener("load", newImage);
     if (imageObserver) imageObserver.disconnect();
     imageObserver = null;
     image = next;
     if (!image) return;
-    image.addEventListener("load", requestSolve);
-    imageObserver = new MutationObserver(requestSolve);
+    if (image !== filledImage || image.src !== filledFrom) rejectionArmed = false;
+    image.addEventListener("load", newImage);
+    imageObserver = new MutationObserver(newImage);
     imageObserver.observe(image, {
       attributes: true,
       attributeFilter: ["src", "srcset"],
     });
+  }
+
+  // Only a new image wipes the slate. A field that merely comes back does not.
+  function newImage() {
+    imageSeq += 1;
+    rejectionArmed = false;
+    requestSolve();
   }
 
   function bindInput(next) {
@@ -92,7 +115,7 @@
       input.removeEventListener("change", onEdit);
     }
     input = next;
-    lastWritten = null;
+    lastWritten = (input && written.get(input)) ?? null;
     if (!input) return;
     input.addEventListener("input", onEdit);
     input.addEventListener("change", onEdit);
@@ -101,6 +124,13 @@
   function onEdit() {
     if (input && input.value !== lastWritten) status.hide();
   }
+
+  // Once a person edits a field, its text is theirs, even if it matches ours.
+  window.addEventListener?.("input", (event) => {
+    if (!event.isTrusted) return;
+    written.delete(event.target);
+    if (event.target === input) lastWritten = null;
+  }, true);
 
   function refresh() {
     const nextImage = findFirst(IMAGE_SELECTORS, imageUsable);
@@ -119,16 +149,16 @@
   const status = (() => {
     const root = document.documentElement;
     if (!root || typeof root.appendChild !== "function") {
-      return { show() {}, hide() {}, place() {}, active: false };
+      return { show() {}, hide() {}, place() {} };
     }
     const STATES = {
       reading: ["Reading", "#14213D", "#FFFFFF"],
       unsure: ["Type this one", "#D9E650", "#14213D"],
-      rejected: ["Click image for a new code", "#A3243B", "#FFFFFF"],
       failed: ["Reader unavailable, type it", "#D9E650", "#14213D"],
     };
     let label = null;
     let visible = false;
+    let follow = 0;
 
     function build() {
       const host = document.createElement("div");
@@ -166,19 +196,23 @@
       if (label.textContent !== text) label.textContent = text;
       visible = true;
       place();
+      // CSS alone can move the field, which fires no event.
+      if (!follow) follow = setInterval(place, 250);
     }
 
     function hide() {
       visible = false;
+      clearInterval(follow);
+      follow = 0;
       if (label) label.style.display = "none";
     }
 
     window.addEventListener("scroll", place, { capture: true, passive: true });
     window.addEventListener("resize", place, { passive: true });
-    return { show, hide, place, active: true };
+    return { show, hide, place };
   })();
 
-  // ---- Rejected codes: tell the user, never request a new image ----
+  // ---- Rejected codes: click the image for a new one, never submit ----
   function isReddish(color) {
     const parts = /^rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/.exec(color || "");
     if (!parts) return false;
@@ -192,10 +226,53 @@
     return isReddish(window.getComputedStyle(input).borderTopColor);
   }
 
+  // A red field is not enough: the page must also say the code was wrong.
+  function isRejected() {
+    if (!looksRejected()) return false;
+    const scope = input.form || document.body;
+    return WRONG_CODE.test((scope && scope.innerText) || "");
+  }
+
+  function askForNewImage() {
+    // Never for text the user typed, and give up after a few tries.
+    if (!image || input.value !== lastWritten || !filledSinceAsk) return;
+    if (newImagesAsked >= MAX_NEW_IMAGES) return;
+    // Inside a link or submit button, a click would do more than refresh.
+    const wrapper = image.closest?.("a[href], button");
+    if (wrapper && wrapper.getAttribute("type") !== "button") return;
+    newImagesAsked += 1;
+    filledSinceAsk = false;
+    image.click();
+  }
+
+  // The site writing the message again is a new verdict, even if the field
+  // never stopped being red.
+  // Only looked for while the field holds our code, and only near it.
+  function noteNewVerdict(records) {
+    if (!input || !lastWritten || input.value !== lastWritten) return;
+    const scope = input.form || document.body;
+    const wroteIt = records.some((record) =>
+      (!record.target || (scope.contains?.(record.target) ?? true)) &&
+      [...(record.addedNodes || [])].some((node) => WRONG_CODE.test(node.textContent || "")));
+    if (wroteIt) rejectionArmed = true;
+  }
+
+  // Only a likely sign-in or refresh allows a fresh run of tries. Plain
+  // typing does not, so filling in a password cannot restart the count.
+  const startOver = (event) => {
+    if (!event.isTrusted) return;
+    if (event.type === "keydown" ? event.key === "Enter" :
+      event.target === image ||
+      event.target.closest?.('button, input[type="submit"], input[type="button"], [role="button"]')) {
+      newImagesAsked = 0;
+    }
+  };
+  window.addEventListener?.("keydown", startOver, true);
+  window.addEventListener?.("pointerdown", startOver, true);
+
   let rejectionTimer = 0;
   let checkAgain = false;
   function watchRejection() {
-    if (!status.active) return;
     if (rejectionTimer) { // already waiting, so look once more afterwards
       checkAgain = true;
       return;
@@ -208,8 +285,12 @@
         watchRejection();
       }
       if (!input || input.value === "") return;
-      if (!looksRejected()) rejectionArmed = true;
-      else if (rejectionArmed) status.show("rejected");
+      if (!isRejected()) {
+        rejectionArmed = true;
+      } else if (rejectionArmed) {
+        rejectionArmed = false; // once for each rejection
+        askForNewImage();
+      }
     }, 350);
   }
 
@@ -227,6 +308,7 @@
       meta.blank_idx >= 0 && meta.blank_idx <= letters.length &&
       size(meta.min_length) && size(meta.max_length) &&
       meta.min_length <= meta.max_length &&
+      typeof meta.min_confidence === "number" &&
       meta.min_confidence >= 0 && meta.min_confidence <= 1;
     if (!valid) throw new Error("Invalid model metadata");
     return { ...meta, letters };
@@ -289,6 +371,25 @@
     return new ort.Tensor("float32", values, [1, 1, height, width]);
   }
 
+  // The chance the model gives this exact code, adding up every way its letters
+  // can be spread over the steps (the CTC forward sum).
+  function codeProbability(steps, labels, blank) {
+    const path = [blank];
+    for (const label of labels) path.push(label, blank);
+    let reach = [];
+    steps.forEach((chance, step) => {
+      reach = path.map((symbol, i) => {
+        let sum = i < 2 ? 1 : 0;
+        if (step > 0) {
+          const skip = symbol !== blank && symbol !== path[i - 2];
+          sum = reach[i] + (reach[i - 1] || 0) + (skip ? reach[i - 2] || 0 : 0);
+        }
+        return sum * chance[symbol];
+      });
+    });
+    return (reach[path.length - 1] || 0) + (reach[path.length - 2] || 0);
+  }
+
   // Greedy CTC. Confidence is that of the least certain letter.
   function decode(output, meta) {
     const classes = meta.letters.length + 1;
@@ -298,6 +399,7 @@
       throw new Error("Unexpected model output shape");
     }
     const found = [];
+    const steps = [];
     let previous = meta.blank_idx;
     for (let step = 0; step < dims[1]; step += 1) {
       const row = output.data.slice(step * classes, (step + 1) * classes);
@@ -306,13 +408,15 @@
         if (!Number.isFinite(row[k])) throw new Error("Model output is not finite");
         if (row[k] > row[best]) best = k;
       }
+      let total = 0;
+      for (let k = 0; k < classes; k += 1) total += Math.exp(row[k] - row[best]);
+      const chance = Array.from(row, (score) => Math.exp(score - row[best]) / total);
+      steps.push(chance);
       if (best !== meta.blank_idx) {
-        let total = 0;
-        for (let k = 0; k < classes; k += 1) total += Math.exp(row[k] - row[best]);
-        const probability = 1 / total;
+        const probability = chance[best];
         if (best !== previous) {
           const letter = meta.letters[best > meta.blank_idx ? best - 1 : best];
-          found.push({ letter, probability });
+          found.push({ letter, probability, label: best });
         } else {
           const last = found[found.length - 1];
           last.probability = Math.max(last.probability, probability);
@@ -323,20 +427,41 @@
     return {
       text: found.map((item) => item.letter).join(""),
       confidence: found.reduce((low, item) => Math.min(low, item.probability), 1),
+      probability: codeProbability(steps, found.map((item) => item.label), meta.blank_idx),
     };
   }
 
   // ---- Solving: one at a time, newest image wins ----
   function setValue(text) {
     const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    const field = input;
     lastWritten = text;
-    set.call(input, text);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+    set.call(field, text);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    // The site's handlers may have rewritten it. Nothing else has run since,
+    // so what is there now still counts as ours.
+    lastWritten = field.value;
+    written.set(field, lastWritten);
+    filledField = field;
+    filledSinceAsk = lastWritten !== "";
+    filledFrom = image ? image.src : "";
+    filledImage = image;
+    filledSeq = imageSeq;
+  }
+
+  // A new image that is slow or broken must not keep the old code beside it.
+  // Waiting a moment avoids emptying the field when the new one reads at once.
+  function dropStaleSoon() {
+    clearTimeout(staleTimer);
+    staleTimer = setTimeout(() => {
+      if (image && input && input.value !== "" && input.value === lastWritten &&
+          image.src !== filledFrom) setValue("");
+    }, 600);
   }
 
   function requestSolve() {
-    rejectionArmed = false; // a new image starts fresh
+    dropStaleSoon();
     generation += 1;
     pending = true;
     drain();
@@ -361,6 +486,12 @@
       status.hide();
       return;
     }
+    // Our code from this very image is still there: nothing to read again.
+    if (input.value !== "" && input.value === lastWritten && image === filledImage &&
+        image.src === filledFrom && imageSeq === filledSeq) {
+      status.hide();
+      return;
+    }
     if (loadFailures >= MAX_LOAD_FAILURES) {
       status.show("failed");
       return;
@@ -374,7 +505,10 @@
 
     // Say "Reading" only when it is slow, and never leave it behind.
     let labelled = false;
-    const slow = setTimeout(() => status.show("reading"), 600);
+    const slow = setTimeout(() => {
+      if (job.generation === generation && job.input === input &&
+          canWrite(input) && inputUsable(input)) status.show("reading");
+    }, 600);
     try {
       const model = await loadModel();
       if (!isCurrent()) return;
@@ -384,9 +518,11 @@
         const { session, meta } = model;
         const outputs = await session.run({ [session.inputNames[0]]: tensor });
         if (!isCurrent()) return;
-        const { text, confidence } = decode(outputs[session.outputNames[0]], meta);
+        const { text, confidence, probability } =
+          decode(outputs[session.outputNames[0]], meta);
         if (text.length >= meta.min_length && text.length <= meta.max_length &&
-            confidence >= meta.min_confidence) {
+            confidence >= meta.min_confidence &&
+            probability >= MIN_CODE_PROBABILITY) {
           result = text;
         }
       }
@@ -396,11 +532,16 @@
         status.show("unsure");
         return;
       }
-      rejectionArmed = !looksRejected();
+      rejectionArmed = !isRejected();
       setValue(result);
       status.hide();
     } catch (error) {
       console.error("[CaptchaFill]", error);
+      // Our earlier code no longer belongs to this image.
+      if (job.generation === generation && job.image === image &&
+          job.input === input && input.value !== "" && input.value === lastWritten) {
+        setValue("");
+      }
       labelled = true;
       status.show("failed");
     } finally {
@@ -408,6 +549,22 @@
       if (!labelled) status.hide();
     }
   }
+
+  // ---- Leaving and coming back ----
+  // Back can restore an old code next to a new image, so take ours out on the
+  // way out. A submitted form has already collected its data by then.
+  window.addEventListener?.("pagehide", () => {
+    const text = filledField && written.get(filledField);
+    if (text && filledField.value === text) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")
+        .set.call(filledField, "");
+    }
+  });
+  window.addEventListener?.("pageshow", (event) => {
+    if (!event.persisted) return;
+    refresh();
+    requestSolve();
+  });
 
   // ---- Start ----
   let refreshQueued = false;
@@ -422,12 +579,21 @@
     else run();
   }
 
-  new MutationObserver(queueRefresh).observe(document.documentElement, {
+  new MutationObserver((records) => {
+    noteNewVerdict(records);
+    queueRefresh();
+  }).observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
     attributeFilter: ["id", "name", "type", "placeholder", "disabled",
-      "readonly", "hidden", "class", "style", "aria-invalid"],
+      "readonly", "hidden", "class", "style", "aria-invalid", "aria-hidden",
+      "open"], // "open" covers dialog.show() and showModal()
   });
+  // Other ways of showing a form change none of those attributes: an image
+  // that loads late, a finished fade or zoom, or a checkbox that CSS reads.
+  for (const type of ["load", "transitionend", "animationend", "change"]) {
+    document.addEventListener?.(type, queueRefresh, true);
+  }
   refresh();
 })();

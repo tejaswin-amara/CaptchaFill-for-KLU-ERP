@@ -30,13 +30,13 @@ jobs:
       - name: Test release packager
         run: npm run test:package
       - name: Build release archive
-        run: python scripts/package_extension.py --output "$RUNNER_TEMP/klu-erp-autofill.zip"
+        run: python scripts/package_extension.py --output "$RUNNER_TEMP/captchafill-for-klu-erp.zip"
       - name: Upload release archive and checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: klu-erp-autofill-extension
+          name: captchafill-for-klu-erp-extension
           path: |
-            ${{ runner.temp }}/klu-erp-autofill.zip
-            ${{ runner.temp }}/klu-erp-autofill.zip.sha256
+            ${{ runner.temp }}/captchafill-for-klu-erp.zip
+            ${{ runner.temp }}/captchafill-for-klu-erp.zip.sha256
           if-no-files-found: error
           retention-days: 14

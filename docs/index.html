@@ -40,7 +40,6 @@ i{font-style:normal}
 .tag{display:inline-block;font-weight:700;font-size:1.125rem;line-height:1.25;padding:8px 13px;border-radius:7px;background:var(--cobalt);color:#fff}
 .tag:empty{display:none}
 .tag.unsure{background:var(--lime);color:var(--ink)}
-.tag.no{background:#a3243b}
 .tag.plain{background:none;color:var(--ink);padding-inline:0}
 
 .open{display:flex;flex-direction:column;min-height:100svh}
@@ -162,7 +161,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <div class="wall" id="wall">
 <canvas id="letters" aria-hidden="true"></canvas>
 <div class="bar"><strong><img src="icon.png" alt="" width="30" height="30">CaptchaFill</strong><a href="#install">Install</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">Source code</a></div>
-<button class="code" id="code" type="button" aria-label="Sample CAPTCHA. Press for another."><span style="--r:-9deg">m</span><span style="--r:7deg">i</span><span style="--r:-6deg">r</span><span style="--r:9deg">a</span><span style="--r:-8deg">d</span><span style="--r:6deg">o</span></button>
+<button class="code" id="code" type="button" aria-label="mirado, sample CAPTCHA. Press for another."><span style="--r:-9deg">m</span><span style="--r:7deg">i</span><span style="--r:-6deg">r</span><span style="--r:9deg">a</span><span style="--r:-8deg">d</span><span style="--r:6deg">o</span></button>
 </div>
 <div class="dock">
 <div class="line"><input id="typed" type="text" value="mirado" placeholder="Type it. Or wait." aria-label="Type the sample code, or wait" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12"><span class="tag" id="tag" role="status"></span></div>
@@ -172,7 +171,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 
 <main>
 <section class="night">
-<picture><source media="(max-width: 800px)" srcset="night-phone.webp"><img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250" loading="lazy" decoding="async"></picture>
+<picture><source media="(max-width: 800px)" srcset="night-phone.webp"><img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250" decoding="async"></picture>
 <p>11:58 pm. The form closes at midnight. And the ERP would like you to read this.</p>
 </section>
 
@@ -181,12 +180,11 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <p>The image becomes 120 by 50 dots. Colour is thrown away. A small neural network inside your browser reads across the dots and writes down the letters.</p></header>
 <canvas id="dots" width="1200" height="500" role="img" aria-label="The sample code drawn as a grid of dots, scanned from left to right"></canvas>
 <div class="out" id="out" aria-hidden="true"></div>
-<p class="control"><button class="copy" id="again" type="button">Scan it again</button></p>
 </section>
 
 <section class="one">
 <div class="words"><h2>It touches one box</h2>
-<p>Not your username. Not your password. Not the sign-in button. If you've already typed in the box, it leaves that alone too.</p>
+<p>Not your username. Not your password. Not the sign-in button. If you've already typed in the box, it leaves that alone too. If the site rejects a code it filled, it clicks the CAPTCHA for a new one.</p>
 <p>The CAPTCHA image isn't sent anywhere else, and there is no tracking.</p></div>
 <div class="form" role="img" aria-label="An example login form. Only the CAPTCHA box is lit.">
 <div><span>Username</span><span>not touched</span></div>
@@ -201,7 +199,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <h2>It speaks up when it needs you</h2>
 <ul>
 <li><div class="art blur" aria-hidden="true"><i style="--r:-20deg">v</i><i style="--r:18deg">e</i><i style="--r:-16deg">b</i><i style="--r:21deg">o</i><i style="--r:-19deg">u</i></div><div class="box"><span class="tag unsure">Type this one</span></div><p>At least one letter was unclear, so it won't guess.</p></li>
-<li><div class="art" aria-hidden="true"><i style="--r:-6deg">m</i><i style="--r:8deg">i</i><i style="--r:-7deg">l</i><i style="--r:5deg">a</i><i style="--r:-8deg">d</i><i style="--r:6deg">o</i></div><div class="box bad"><span>miiado</span><span class="tag no">Click image for a new code</span></div><p>The site said no. Click the CAPTCHA and it reads the next one.</p></li>
+<li><div class="art" aria-hidden="true"><i style="--r:-6deg">m</i><i style="--r:8deg">i</i><i style="--r:-7deg">l</i><i style="--r:5deg">a</i><i style="--r:-8deg">d</i><i style="--r:6deg">o</i></div><div class="box bad"><span>miiado</span></div><p>The site said no. It clicks the CAPTCHA and reads the new one.</p></li>
 <li><div class="art" aria-hidden="true"><i style="--r:-5deg">h</i><i style="--r:7deg">o</i><i style="--r:-8deg">r</i><i style="--r:6deg">e</i><i style="--r:-6deg">k</i><i style="--r:8deg">a</i></div><div class="box"><span class="tag unsure">Reader unavailable, type it</span></div><p>Something didn't load. Type the code, or reload the page.</p></li>
 </ul>
 </section>
@@ -235,7 +233,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <div><dt>What is CaptchaFill?</dt><dd>A free browser extension for KL University students. It reads the verification code on the ERP login page and types it in the box.</dd></div>
 <div><dt>Did KL University make it?</dt><dd>No. It's an independent open source project, so anyone can read the code.</dd></div>
 <div><dt>Can it see my password?</dt><dd>It doesn't read, store or send your username or password.</dd></div>
-<div><dt>What if the code is wrong?</dt><dd>Click the CAPTCHA on the login page. CaptchaFill reads the new one, or you can type it yourself.</dd></div>
+<div><dt>What if the code is wrong?</dt><dd>If the page says so, CaptchaFill clicks the CAPTCHA and reads the new one. You still press the sign-in button. You can also click the CAPTCHA or type the code yourself.</dd></div>
 <div><dt>Why do I have to turn on Developer mode?</dt><dd>It isn't in the Chrome Web Store yet, and Chrome needs that setting to load an extension from a folder.</dd></div>
 </dl>
 </section>
@@ -256,7 +254,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pick = (set) => set[Math.floor(Math.random() * set.length)];
   const code = $("code"), typed = $("typed"), tag = $("tag");
-  let answer = "mirado", tilts = [], timers = [];
+  let answer = "mirado", tilts = [-9, 7, -6, 9, -8, 6], timers = [], touched = false;
 
   /* The sample code. Like the extension, it backs off when you type. */
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
@@ -289,6 +287,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
       span.style.setProperty("--r", tilts[i] + "deg");
       return span;
     }));
+    code.setAttribute("aria-label", answer + ", sample CAPTCHA. Press for another.");
     fit();
     typed.value = "";
     say("");
@@ -296,6 +295,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     prepareDots();
   }
   typed.addEventListener("input", () => {
+    touched = true;
     stop();
     const value = typed.value.trim().toLowerCase();
     if (value === "notabot") {
@@ -312,17 +312,21 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   /* Wall of letters that straighten near the pointer */
   const wall = $("wall"), sheet = $("letters"), pen = sheet.getContext("2d");
   let letters = [], wide = 0, high = 0, ratio = 1, px = -999, py = -999, busy = false, sweep = 0;
-  function buildWall() {
+  let size = 66, nextRow = 0;
+  function sizeSheet() {
     ratio = Math.min(devicePixelRatio || 1, 2);
     wide = wall.clientWidth;
     high = wall.clientHeight;
     sheet.width = wide * ratio;
     sheet.height = high * ratio;
-    const size = wide < 800 ? 40 : 66;
+    size = wide < 800 ? 40 : 66;
     pen.font = size + "px Spicy";
     pen.textAlign = "center";
-    letters = [];
-    for (let y = size * 0.9; y < high + size; y += size * 1.12) {
+  }
+  /* Rows are only ever added below, so a new height leaves the old letters. */
+  function addRows() {
+    for (; nextRow < high + size; nextRow += size * 1.12) {
+      const y = nextRow;
       let x = -Math.random() * size;
       while (x < wide + size) {
         const ch = pick("abcdefghijklmnopqrstuvwxyz");
@@ -333,6 +337,12 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
       }
     }
     wake();
+  }
+  function buildWall() {
+    sizeSheet();
+    letters = [];
+    nextRow = size * 0.9;
+    addRows();
   }
   function paint() {
     let moving = false;
@@ -417,6 +427,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     [...out.children].forEach((el, i) => el.classList.toggle("on", line > middles[i] + 5));
   }
   function scan() {
+    if (!alpha) return; // the font has not arrived yet
     const mine = ++scanId;
     if (still) { drawDots(130); return; }
     const begin = performance.now();
@@ -429,7 +440,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     requestAnimationFrame(step);
   }
   dots.addEventListener("click", scan);
-  $("again").addEventListener("click", scan);
 
   const whenSeen = (el, amount, fn) => new IntersectionObserver((entries, watcher) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -438,6 +448,16 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   }, { threshold: amount }).observe(el);
 
   if (!still) {
+    /* The keyboard can replay the scan too. */
+    dots.tabIndex = 0;
+    dots.setAttribute("role", "button");
+    dots.setAttribute("aria-label", "The sample code drawn as a grid of dots. Press to scan it again.");
+    dots.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      scan();
+    });
+
     wall.addEventListener("pointermove", (e) => {
       const box = wall.getBoundingClientRect();
       sweep = 0;
@@ -477,18 +497,24 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 
     /* The 3D loop plays only while it is on screen */
     const film = $("film"), pause = $("pause");
-    let paused = false;
+    let held = false; // paused by you, so it stays paused
+    /* The label follows the video, whoever stopped it. */
+    const sync = () => {
+      pause.textContent = film.paused ? "Play the animation" : "Pause the animation";
+    };
+    film.addEventListener("play", sync);
+    film.addEventListener("pause", sync);
+    sync();
     pause.hidden = false;
     pause.addEventListener("click", () => {
-      paused = !paused;
-      pause.textContent = paused ? "Play the animation" : "Pause the animation";
-      if (paused) film.pause();
+      held = !film.paused;
+      if (held) film.pause();
       else film.play().catch(() => {});
     });
     new IntersectionObserver((entries) => {
-      if (entries[entries.length - 1].isIntersecting && !paused) film.play().catch(() => {});
-      else film.pause();
-    }, { threshold: 0.25 }).observe(film);
+      if (entries[entries.length - 1].intersectionRatio < 0.25) film.pause();
+      else if (!held) film.play().catch(() => {});
+    }, { threshold: [0, 0.25] }).observe(film);
   }
 
   $("copy").addEventListener("click", async (event) => {
@@ -502,16 +528,22 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   });
 
   document.fonts.load("40px Spicy").catch(() => {}).then(() => {
-    fresh();
+    /* If you typed while the font was loading, keep your text and this code. */
+    if (touched) { fit(); prepareDots(); }
+    else fresh();
     buildWall();
     if (!still) { sweep = performance.now(); wake(); }
     whenSeen(dots, 0.35, () => { seen = true; scan(); });
     let lastWidth = innerWidth;
     addEventListener("resize", () => {
-      if (innerWidth === lastWidth) return;
-      lastWidth = innerWidth;
-      fit();
-      buildWall();
+      if (innerWidth !== lastWidth) {
+        lastWidth = innerWidth;
+        fit();
+        buildWall();
+      } else if (wall.clientHeight !== high) {
+        sizeSheet();
+        addRows();
+      }
     });
   });
 })();

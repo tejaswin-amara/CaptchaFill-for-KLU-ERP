@@ -27,6 +27,10 @@ Yii 2 (BSD 3-Clause) was used to generate training images. Its code is not inclu
 
 `lib/ort.min.js` and `lib/ort-wasm-simd.wasm` come from Microsoft ONNX Runtime.
 
+These files also contain other projects' code, including Protocol Buffers and RE2 (BSD 3-Clause), Eigen (MPL 2.0) and SentencePiece (Apache 2.0). Their notices and licence texts are in [lib/ORT-ThirdPartyNotices.txt](lib/ORT-ThirdPartyNotices.txt), copied unchanged from ONNX Runtime v1.16.3.
+
+The source code of the Eigen version used is at <https://gitlab.com/libeigen/eigen/-/archive/e7248b26a1ed53fa030c5c459f7ea095dfd276ac/eigen-e7248b26a1ed53fa030c5c459f7ea095dfd276ac.zip>.
+
 MIT License
 
 Copyright (c) Microsoft Corporation

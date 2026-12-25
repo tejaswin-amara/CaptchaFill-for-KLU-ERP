@@ -21,7 +21,7 @@
 
 - **Private.** The CAPTCHA is read inside your browser. No image, password or code goes to an outside service.
 - **Careful.** If any letter is unclear, the field stays blank for you to fill.
-- **Yours to control.** It never submits the form, requests a new CAPTCHA, or replaces text you typed.
+- **Yours to control.** It never submits the form or replaces text you typed.
 
 ## Install
 
@@ -39,20 +39,22 @@ Edge, Brave, Opera and Vivaldi can load the same folder from their own extension
 
 | In the field | What to do |
 | --- | --- |
+| **Reading** | Wait a moment. It shows only when reading is slow. |
 | **Type this one** | The image was unclear. Type the code yourself. |
-| **Click image for a new code** | The site rejected the code. Click the CAPTCHA. |
 | **Reader unavailable, type it** | Type the code, or reload the page to try again. |
+
+If the page says a filled code is wrong, CaptchaFill clicks the CAPTCHA and reads the new one. It stops after 3 tries in a row, until you press Enter, a button or the CAPTCHA.
 
 ## Accuracy
 
-On 5,000 generated test images, the model read **4,996** correctly. At its normal confidence limit it filled 4,995 codes, and 3 were wrong.
+On 5,000 generated test images, the model read **4,996** correctly. With the per-letter confidence limit alone, it filled 4,995 codes and 3 were wrong. Those two figures were measured before the extension also began checking the code as a whole, which leaves a few more fields blank. They have not been measured again.
 
 Those images match the style the model was trained on. Accuracy on the live portals has not been measured, so always check the code.
 
 ## Questions
 
 **Does it sign me in?**
-No. It fills only the CAPTCHA field.
+No. It fills the CAPTCHA field, and clicks the CAPTCHA if its code is rejected.
 
 **Can it see my password?**
 It does not read, store or send your username or password.
@@ -64,7 +66,7 @@ Only `newerp.kluniversity.in` and `klhb.vercel.app` (KL Sync, another project by
 Neither has been tested yet.
 
 **It filled the wrong code. What now?**
-Click the CAPTCHA for a new one, then [report which letters were confused](https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/issues/new). The most common mix-up is `i` and `l`.
+If the page says so, CaptchaFill clicks the CAPTCHA for you; otherwise click it yourself. Then [report which letters were confused](https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/issues/new). The most common mix-up is `i` and `l`.
 
 <details>
 <summary><b>How it works</b></summary>
@@ -73,7 +75,7 @@ Click the CAPTCHA for a new one, then [report which letters were confused](https
 1. `content.js` finds the CAPTCHA image and its field.
 2. The image's transparency becomes a 120 by 50 grid of letter shapes.
 3. A small CRNN model reads the shapes with ONNX Runtime Web 1.16.3.
-4. The code is filled only if every letter reaches the limit in `model/crnn.json`.
+4. The code is filled only if every letter reaches the limit in `model/crnn.json` and the code as a whole is likely enough.
 
 The model was trained from scratch on synthetic images.
 
@@ -87,7 +89,7 @@ You need Node.js 20 or newer and Python 3.10 or newer. There is nothing to build
 
 ```bash
 npm run check
-python scripts/package_extension.py --output dist/klu-erp-autofill.zip
+python scripts/package_extension.py --output dist/captchafill-for-klu-erp.zip
 ```
 
 </details>

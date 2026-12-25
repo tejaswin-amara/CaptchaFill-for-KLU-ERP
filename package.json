@@ -1,5 +1,5 @@
 {
-  "name": "klu-erp-autofill",
+  "name": "captchafill-for-klu-erp",
   "version": "2.1.2",
   "private": true,
   "description": "CAPTCHA autofill extension for the KL University (KLU) ERP login page",
