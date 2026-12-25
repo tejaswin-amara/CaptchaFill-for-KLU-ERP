@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CaptchaFill for KLU ERP",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Fills the CAPTCHA on the KL University (KLU) ERP and KL Sync login pages for you to check. Runs entirely in your browser.",
   "homepage_url": "https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP",
   "browser_specific_settings": {

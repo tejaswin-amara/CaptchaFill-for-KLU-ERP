@@ -193,11 +193,20 @@
   }
 
   let rejectionTimer = 0;
+  let checkAgain = false;
   function watchRejection() {
     if (!status.active) return;
-    clearTimeout(rejectionTimer);
+    if (rejectionTimer) { // already waiting, so look once more afterwards
+      checkAgain = true;
+      return;
+    }
     // Wait for the site's border colour transition to finish.
     rejectionTimer = setTimeout(() => {
+      rejectionTimer = 0;
+      if (checkAgain) {
+        checkAgain = false;
+        watchRejection();
+      }
       if (!input || input.value === "") return;
       if (!looksRejected()) rejectionArmed = true;
       else if (rejectionArmed) status.show("rejected");
@@ -327,6 +336,7 @@
   }
 
   function requestSolve() {
+    rejectionArmed = false; // a new image starts fresh
     generation += 1;
     pending = true;
     drain();
@@ -346,8 +356,11 @@
   }
 
   async function solve() {
-    if (!image || !input || !image.complete || image.naturalWidth === 0) return;
-    if (!canWrite(input)) return;
+    const ready = image && input && image.complete && image.naturalWidth > 0;
+    if (!ready || !canWrite(input)) {
+      status.hide();
+      return;
+    }
     if (loadFailures >= MAX_LOAD_FAILURES) {
       status.show("failed");
       return;
@@ -359,8 +372,10 @@
         job.input === input && job.source === sourceOf(image) && canWrite(input);
     };
 
+    // Say "Reading" only when it is slow, and never leave it behind.
+    let labelled = false;
+    const slow = setTimeout(() => status.show("reading"), 600);
     try {
-      status.show("reading");
       const model = await loadModel();
       if (!isCurrent()) return;
       const tensor = toTensor(image, model);
@@ -377,6 +392,7 @@
       }
       if (result === null) {
         if (input.value !== "") setValue(""); // remove our stale text
+        labelled = true;
         status.show("unsure");
         return;
       }
@@ -385,7 +401,11 @@
       status.hide();
     } catch (error) {
       console.error("[CaptchaFill]", error);
+      labelled = true;
       status.show("failed");
+    } finally {
+      clearTimeout(slow);
+      if (!labelled) status.hide();
     }
   }
 

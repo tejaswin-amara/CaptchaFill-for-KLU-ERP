@@ -85,8 +85,6 @@ h1{font-size:clamp(1.35rem,2.2vw,1.95rem);line-height:1.25;font-weight:400;max-w
 .form .art{justify-content:center;gap:0;border:0;min-height:0;padding:12px 0 0;color:var(--pink);font:400 clamp(3rem,6.4vw,5.6rem)/1 Spicy,cursive}
 .form .lit{background:var(--lime);border-color:var(--lime);color:var(--ink);box-shadow:0 0 0 9px rgb(217 230 80/.2);font-size:1.7rem}
 .lit span:first-child{min-height:1.5em}
-.lit .tag{transition:transform var(--spring),opacity .15s}
-.lit .tag.wait{opacity:0;transform:scale(.8)}
 .form .press{justify-content:center;border-style:dashed}
 
 .states{padding:0 var(--edge) 10vw}
@@ -147,7 +145,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 .straight h2{padding-block:72px 32px}
 .end{padding-top:48px}
 .about{margin-top:44px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.code span,.end .last,.lit .tag{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.code span,.end .last{transition:none}}
 .asks{padding:0 var(--edge) 10vw}
 .asks h2{margin-bottom:.7em}
 .asks dl{margin:0}
@@ -155,6 +153,8 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 .asks dt{font-weight:700}
 .asks dd{margin:0;color:var(--soft);max-width:58ch}
 @media (max-width:800px){.asks{padding-bottom:72px}.asks dl>div{grid-template-columns:minmax(0,1fr)}}
+.control{padding:16px var(--edge) 0}
+.sees .control{padding-inline:0}
 </style>
 </head>
 <body>
@@ -181,6 +181,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <p>The image becomes 120 by 50 dots. Colour is thrown away. A small neural network inside your browser reads across the dots and writes down the letters.</p></header>
 <canvas id="dots" width="1200" height="500" role="img" aria-label="The sample code drawn as a grid of dots, scanned from left to right"></canvas>
 <div class="out" id="out" aria-hidden="true"></div>
+<p class="control"><button class="copy" id="again" type="button">Scan it again</button></p>
 </section>
 
 <section class="one">
@@ -215,13 +216,14 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <section class="straight">
 <h2>Crooked in, straight out</h2>
 <video id="film" src="straight.mp4" poster="straight.webp" width="1280" height="560" muted loop playsinline preload="none" aria-label="Six crooked 3D letters rock until they stand straight"></video>
+<p class="control"><button class="copy" id="pause" type="button" hidden>Pause the animation</button></p>
 </section>
 
 <section class="install" id="install">
 <h2>Install it</h2>
 <div><ol class="steps">
 <li><b data-level style="--r:-24deg" aria-hidden="true">1</b><span><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it.</span></li>
-<li><b data-level style="--r:20deg" aria-hidden="true">2</b><span>Go to <code>chrome://extensions</code> <span class="nb">(<button class="copy" id="copy" type="button">copy the address</button>)</span> and turn on Developer mode.</span></li>
+<li><b data-level style="--r:20deg" aria-hidden="true">2</b><span>Go to <code>chrome://extensions</code> <span class="nb">(<button class="copy" id="copy" type="button" aria-live="polite">copy the address</button>)</span> and turn on Developer mode.</span></li>
 <li><b data-level style="--r:-18deg" aria-hidden="true">3</b><span>Choose Load unpacked, and pick the folder with <code>manifest.json</code> in it.</span></li>
 <li><b data-level style="--r:22deg" aria-hidden="true">4</b><span>Open the ERP login page, or reload it.</span></li>
 </ol>
@@ -427,6 +429,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     requestAnimationFrame(step);
   }
   dots.addEventListener("click", scan);
+  $("again").addEventListener("click", scan);
 
   const whenSeen = (el, amount, fn) => new IntersectionObserver((entries, watcher) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -473,9 +476,17 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     });
 
     /* The 3D loop plays only while it is on screen */
-    const film = $("film");
+    const film = $("film"), pause = $("pause");
+    let paused = false;
+    pause.hidden = false;
+    pause.addEventListener("click", () => {
+      paused = !paused;
+      pause.textContent = paused ? "Play the animation" : "Pause the animation";
+      if (paused) film.pause();
+      else film.play().catch(() => {});
+    });
     new IntersectionObserver((entries) => {
-      if (entries[entries.length - 1].isIntersecting) film.play().catch(() => {});
+      if (entries[entries.length - 1].isIntersecting && !paused) film.play().catch(() => {});
       else film.pause();
     }, { threshold: 0.25 }).observe(film);
   }

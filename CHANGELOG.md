@@ -6,6 +6,14 @@ Notable project changes are documented here. Entries describe repository changes
 
 No unreleased changes are documented yet.
 
+## [2.1.2]
+
+- Fixed the "Reading" label staying on screen after an interrupted read.
+- Fixed the rejected-code message not appearing on pages that keep changing.
+- Fixed a rejection from one CAPTCHA carrying over to the next.
+- Showed "Reading" only when reading takes longer than 0.6 seconds.
+- Added pause and scan buttons to the website.
+
 ## [2.1.1]
 
 - Removed the label shown after a code is filled.
