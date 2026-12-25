@@ -9,7 +9,15 @@
 
 ## SpicyRice font
 
-The README artwork, social preview and training images use shapes from SpicyRice, licensed under the SIL Open Font License 1.1. An unmodified copy for the website is in `docs/fonts/`, with its licence.
+The README artwork, social preview, website and training images use SpicyRice, licensed under the SIL Open Font License 1.1. An unmodified copy for the website is in `docs/fonts/`, with its licence.
+
+## Atkinson Hyperlegible font
+
+The website uses unmodified copies of this Braille Institute font, licensed under the SIL Open Font License 1.1. The files and licence are in `docs/fonts/`.
+
+## Website artwork
+
+The 3D images and animation in `docs/` were made for this project in Blender, using SpicyRice letter shapes.
 
 ## Yii 2
 
@@ -28,15 +36,3 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-## Schibsted Grotesk font
-
-The website uses an unmodified copy, licensed under the SIL Open Font License 1.1. The font and its licence are in `docs/fonts/`.
-
-## Atkinson Hyperlegible font
-
-The website uses unmodified copies of this Braille Institute font, licensed under the SIL Open Font License 1.1. The files and licence are in `docs/fonts/`.
-
-## Website artwork
-
-The 3D images and animation in `docs/` were made for this project in Blender, using SpicyRice letter shapes.
