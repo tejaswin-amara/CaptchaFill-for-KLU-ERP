@@ -8,7 +8,7 @@
 
 <a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip"><img src="assets/download.svg" height="46" alt="Download ZIP"></a>
 
-<p><a href="#install">Install</a> &nbsp;&nbsp; <a href="#what-the-labels-mean">Labels</a> &nbsp;&nbsp; <a href="#accuracy">Accuracy</a> &nbsp;&nbsp; <a href="#questions">Questions</a> &nbsp;&nbsp; <a href="CHANGELOG.md">Changelog</a></p>
+<p><a href="https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/">Website</a> &nbsp;&nbsp; <a href="#install">Install</a> &nbsp;&nbsp; <a href="#what-the-labels-mean">Labels</a> &nbsp;&nbsp; <a href="#accuracy">Accuracy</a> &nbsp;&nbsp; <a href="#questions">Questions</a> &nbsp;&nbsp; <a href="CHANGELOG.md">Changelog</a></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme-banner-dark.svg">
