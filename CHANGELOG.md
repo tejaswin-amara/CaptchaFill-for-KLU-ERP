@@ -6,6 +6,17 @@ Notable project changes are documented here. Entries describe repository changes
 
 No unreleased changes are documented yet.
 
+## [2.0.0]
+
+- Rewrote the content script.
+- Replaced the model with one trained from scratch on synthetic images.
+- Left the field blank when any letter falls below 0.9 confidence.
+- Skipped opaque images, which the model cannot read.
+- Protected existing text, including text set by the page.
+- Stopped loading the model after three failures.
+- Added a status label inside the field.
+- Added new icons, a new banner and a rewritten README.
+
 ## [1.0.4]
 
 - Add exact-origin support for the KL Sync Student Portal login page (`https://klhb.vercel.app/*`) alongside KLU ERP (`https://newerp.kluniversity.in/*`).

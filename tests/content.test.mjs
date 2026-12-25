@@ -123,7 +123,7 @@ function createHarness({
             drawImage() {},
             getImageData(_x, _y, width, height) {
               const data = new Uint8ClampedArray(width * height * 4);
-              for (let index = 3; index < data.length; index += 4) data[index] = 255;
+              for (let index = 3; index < data.length; index += 4) data[index] = index % 8 === 3 ? 255 : 0;
               return { data };
             }
           };
