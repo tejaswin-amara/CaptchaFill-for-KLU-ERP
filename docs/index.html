@@ -128,7 +128,8 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 .open{min-height:0}
 .bar{font-size:1rem;gap:4px 18px}
 .code{padding:64px 0}
-.night{min-height:92svh;padding-bottom:36px}
+.night{min-height:0;aspect-ratio:2/3;padding-bottom:28px}
+.night img{object-position:50% 0}
 .sees,.one,.install{padding-block:72px}
 .sees header,.one,.install,.about,.il{grid-template-columns:minmax(0,1fr)}
 .sees header{margin-bottom:32px}
@@ -159,7 +160,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 
 <main>
 <section class="night">
-<img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250">
+<picture><source media="(max-width: 800px)" srcset="night-phone.webp"><img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250"></picture>
 <p>11:58 pm. The form closes at midnight. And the ERP would like you to read this.</p>
 </section>
 
