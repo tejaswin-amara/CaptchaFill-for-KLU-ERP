@@ -8,7 +8,7 @@ No unreleased changes are documented yet.
 
 ## [2.1.0]
 
-- Renamed the extension from KLU ERP Auto-Fill to Untilt.
+- Renamed the extension from KLU ERP Auto-Fill to CaptchaFill for KLU ERP.
 - Added a new icon, label colours, animated banner and demo.
 - Rewrote the README.
 

@@ -1,10 +1,10 @@
-![Untilt: crooked letters settle upright on a spirit level](assets/readme-banner.svg)
+![CaptchaFill: crooked letters settle upright on a spirit level](assets/readme-banner.svg)
 
-# Untilt
+# CaptchaFill for KLU ERP
 
 [![Checks](https://github.com/tejaswin-amara/klu-erp-autofill/actions/workflows/ci.yml/badge.svg)](https://github.com/tejaswin-amara/klu-erp-autofill/actions/workflows/ci.yml)
 
-Untilt is a browser extension for the KLU ERP and KL Sync login pages. It reads the tilted CAPTCHA letters and types them into the field. You check the code and sign in yourself.
+CaptchaFill is a free browser extension that autofills the CAPTCHA on the KL University (KLU) ERP login page. It also works on KL Sync. You check the code and sign in yourself.
 
 ![A tilted code is typed into the login field, then a label says Check this code](assets/demo.svg)
 
@@ -47,7 +47,7 @@ The test images were made in the same style as the training images. Accuracy on 
 - `https://newerp.kluniversity.in/`
 - `https://klhb.vercel.app/` (KL Sync, an independent project by this maintainer)
 
-It asks for no other browser permissions. Untilt is not an official KLU product. Use it only where KLU's rules allow.
+It asks for no other browser permissions. CaptchaFill is not an official KLU product. Use it only where KLU's rules allow.
 
 <details>
 <summary><strong>How it works</strong></summary>
