@@ -36,3 +36,7 @@ The website uses an unmodified copy, licensed under the SIL Open Font License 1.
 ## Atkinson Hyperlegible font
 
 The website uses unmodified copies of this Braille Institute font, licensed under the SIL Open Font License 1.1. The files and licence are in `docs/fonts/`.
+
+## Website artwork
+
+The 3D images and animation in `docs/` were made for this project in Blender, using SpicyRice letter shapes.

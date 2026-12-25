@@ -22,47 +22,49 @@
 @font-face{font-family:Spicy;src:url(fonts/SpicyRice-Regular.ttf);font-display:block}
 @font-face{font-family:Atkinson;src:url(fonts/Atkinson-Regular.ttf);font-weight:400;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fonts/Atkinson-Bold.ttf);font-weight:700;font-display:swap}
-:root{color-scheme:dark;--night:#101b3f;--deep:#0b1330;--raise:#1a2857;--rule:#34467f;--text:#f1f4ff;--soft:#b4c1e8;--lime:#d9e650;--cobalt:#2f5fee;--pink:#f2486f;--ink:#14213d;--edge:4vw}
+:root{color-scheme:dark;--night:#101b3f;--deep:#0b1330;--rule:#34467f;--text:#f1f4ff;--soft:#b4c1e8;--lime:#d9e650;--cobalt:#2550d6;--pink:#f2486f;--ink:#14213d;--edge:4vw;--spring:.35s cubic-bezier(.2,1.6,.4,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--night);color:var(--text);font:400 clamp(1.125rem,.95rem + .5vw,1.45rem)/1.5 Atkinson,Verdana,sans-serif}
-h1,h2,h3,p,ol{margin:0}
+h1,h2,p,ol{margin:0}
 p,li,h1,h2{text-wrap:pretty}
 h2{font-size:clamp(2.2rem,5.2vw,4.8rem);line-height:1.04;letter-spacing:-.02em}
 a{color:var(--lime);text-decoration-thickness:2px;text-underline-offset:.18em}
 :focus-visible{outline:4px solid var(--lime);outline-offset:4px}
+i{font-style:normal}
 .tag{display:inline-block;font-weight:700;font-size:1.125rem;line-height:1.25;padding:8px 13px;border-radius:7px;background:var(--cobalt);color:#fff}
 .tag:empty{display:none}
 .tag.unsure{background:var(--lime);color:var(--ink)}
 .tag.no{background:#a3243b}
-.tag.plain{background:none;color:var(--text);padding-inline:0}
+.tag.plain{background:none;color:var(--ink);padding-inline:0}
 
-/* Opening */
 .open{display:flex;flex-direction:column;min-height:100svh}
-.wall{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--night)}
+.wall{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
 .wall canvas{position:absolute;inset:0;width:100%;height:100%}
 .bar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:16px var(--edge);font-size:1.125rem;background:var(--night)}
 .bar strong{display:flex;align-items:center;gap:10px;margin-right:auto}
-.bar img{width:30px;height:30px}
 .bar a{color:var(--text)}
 .code{position:relative;flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:36px 0;border:0;background:none;color:var(--lime);cursor:pointer;font:400 min(27vw,46svh)/1.05 Spicy,cursive;white-space:nowrap}
 .code:focus-visible{outline-offset:-10px}
-.code span{display:block;transform:rotate(var(--r));transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.code span{display:block;transform:rotate(var(--r));transition:transform var(--spring)}
 .code:hover span{transform:none}
-.dock{position:relative;background:var(--lime);color:var(--ink);padding:22px var(--edge) 28px}
+.dock{background:var(--lime);color:var(--ink);padding:22px var(--edge) 28px}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;border-bottom:5px solid var(--ink);padding-bottom:10px}
 .line input{flex:1 1 9ch;min-width:0;width:100%;padding:0;border:0;background:none;color:var(--ink);font:400 clamp(2.1rem,5.4vw,4.4rem)/1.1 Atkinson,Verdana,sans-serif}
-.line input::placeholder{color:var(--ink);opacity:.74}
+.line input::placeholder{color:var(--ink);opacity:.78}
 .line input:focus{outline:none}
 .line:focus-within{border-color:var(--cobalt)}
-.line .tag.plain{color:var(--ink)}
 .say{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px 40px;padding-top:20px}
 h1{font-size:clamp(1.35rem,2.2vw,1.95rem);line-height:1.25;font-weight:400;max-width:34ch}
 .get{background:var(--ink);color:#fff;font-weight:700;padding:15px 24px;border-radius:9px;text-decoration:none}
 .get:hover{background:#000}
 .dock :focus-visible{outline-color:var(--ink)}
 
-/* What it sees */
+.night{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:110svh;padding:14vh var(--edge) 5vw;overflow:hidden}
+.night img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:62% 40%}
+.night::after{content:"";position:absolute;inset:35% 0 0;z-index:-1;background:linear-gradient(to top,rgb(11 19 48/.96) 25%,rgb(11 19 48/.72) 60%,transparent)}
+.night p{font-weight:700;font-size:clamp(2.2rem,5.2vw,4.8rem);line-height:1.04;letter-spacing:-.02em;max-width:18ch}
+
 .sees{background:var(--deep);padding:9vw var(--edge)}
 .sees header{display:grid;grid-template-columns:1fr 1fr;gap:20px 6vw;align-items:end;margin-bottom:4vw}
 .sees header p{max-width:46ch;color:var(--soft)}
@@ -71,18 +73,17 @@ h1{font-size:clamp(1.35rem,2.2vw,1.95rem);line-height:1.25;font-weight:400;max-w
 .out span{position:absolute;top:0;transform:translateX(-50%);opacity:0}
 .out span.on{opacity:1}
 
-/* The one box */
 .one{display:grid;grid-template-columns:1fr 1.05fr;gap:7vw;align-items:center;padding:10vw var(--edge)}
-.one .words p{margin-top:1em;max-width:40ch;color:var(--soft)}
-.form{display:grid;gap:18px;padding:clamp(20px,3.2vw,48px);background:var(--deep);border-radius:4px;font-size:1.125rem}
+.words p{margin-top:1em;max-width:40ch;color:var(--soft)}
+.form{display:grid;gap:18px;padding:clamp(18px,3.2vw,48px);background:var(--deep);border-radius:4px;font-size:1.125rem}
 .form>div{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:68px;padding:10px 18px;border:2px solid var(--rule);border-radius:6px;color:var(--soft)}
-.form>div span:last-child{text-align:right}
-.form .art{justify-content:center;border:0;min-height:0;padding:12px 0 0;color:var(--pink);font:400 clamp(3rem,6.4vw,5.6rem)/1 Spicy,cursive}
-.form .art i,.states i,.steps b{font-style:normal;display:inline-block;transform:rotate(var(--r))}
+.form .art{justify-content:center;gap:0;border:0;min-height:0;padding:12px 0 0;color:var(--pink);font:400 clamp(3rem,6.4vw,5.6rem)/1 Spicy,cursive}
 .form .lit{background:var(--lime);border-color:var(--lime);color:var(--ink);box-shadow:0 0 0 9px rgb(217 230 80/.2);font-size:1.7rem}
+.lit span:first-child{min-height:1.5em}
+.lit .tag{transition:transform var(--spring),opacity .15s}
+.lit .tag.wait{opacity:0;transform:scale(.8)}
 .form .press{justify-content:center;border-style:dashed}
 
-/* Labels */
 .states{padding:0 var(--edge) 10vw}
 .states h2{margin-bottom:.7em;max-width:14ch}
 .states ul{list-style:none;margin:0;padding:0}
@@ -91,32 +92,32 @@ h1{font-size:clamp(1.35rem,2.2vw,1.95rem);line-height:1.25;font-weight:400;max-w
 .states .blur{filter:blur(3px)}
 .states .blur i{margin-right:-.24em}
 .box{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;min-height:68px;padding:10px 12px 10px 18px;border:2px solid var(--rule);border-radius:6px;font-size:1.6rem}
+.box .tag{margin-left:auto}
 .box.bad{border-color:var(--pink)}
 .states p{color:var(--soft)}
+.art i,.pair i,.steps b{display:inline-block;transform:rotate(calc(var(--r)*var(--k,1)))}
 
-/* i and l */
 .il{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 7vw;align-items:center;padding:48px var(--edge);background:var(--pink);color:#1c0711;overflow:hidden}
 .pair{display:flex;gap:.12em;font:400 min(42vw,34rem)/.95 Spicy,cursive}
-.pair span:first-child{transform:rotate(-7deg)}
-.pair span:last-child{transform:rotate(6deg)}
 .il h2{max-width:12ch;margin-bottom:.45em}
 .il p{max-width:42ch}
 .il p+p{margin-top:1em}
 
-/* Install */
+.straight h2{padding:9vw var(--edge) 4vw}
+.straight video{display:block;width:100%;height:auto;aspect-ratio:1280/560;background:var(--cobalt)}
+
 .install{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:40px 5vw;padding:10vw var(--edge)}
 .steps{list-style:none;padding:0}
-.steps li{display:grid;grid-template-columns:clamp(3.4rem,8vw,7.5rem) 1fr;align-items:center;padding:20px 0;border-bottom:2px solid var(--rule);font-size:clamp(1.25rem,2vw,1.9rem);line-height:1.35}
+.steps li{display:grid;grid-template-columns:clamp(3.4rem,8vw,7.5rem) minmax(0,1fr);align-items:center;padding:20px 0;border-bottom:2px solid var(--rule);font-size:clamp(1.25rem,2vw,1.9rem);line-height:1.35}
 .steps b{font:400 clamp(3.2rem,7vw,6.4rem)/1 Spicy,cursive;color:var(--lime);justify-self:start}
 code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 .copy{font:inherit;padding:0;border:0;background:none;color:var(--lime);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;cursor:pointer}
 .nb{white-space:nowrap}
-.install .note{margin-top:26px;color:var(--soft);max-width:54ch}
+.note{margin-top:26px;color:var(--soft);max-width:54ch}
 
-/* End */
-.end{background:var(--cobalt);color:#fff;padding:7vw var(--edge) 32px}
+.end{background:var(--cobalt);color:#fff;padding:7vw var(--edge) 32px;overflow:hidden}
 .end a{color:#fff}
-.end .last{display:inline-block;font:400 clamp(5rem,23vw,23rem)/.95 Spicy,cursive;color:var(--lime);text-decoration:none;transform:rotate(-4deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.end .last{display:inline-block;font:400 clamp(5rem,23vw,23rem)/.95 Spicy,cursive;color:var(--lime);text-decoration:none;transform:rotate(-4deg);transition:transform var(--spring)}
 .end .last:hover{transform:none}
 .about{display:grid;grid-template-columns:1fr 1fr;gap:20px 6vw;margin-top:6vw}
 .about p{max-width:46ch}
@@ -127,21 +128,24 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 .open{min-height:0}
 .bar{font-size:1rem;gap:4px 18px}
 .code{padding:64px 0}
+.night{min-height:92svh;padding-bottom:36px}
 .sees,.one,.install{padding-block:72px}
 .sees header,.one,.install,.about,.il{grid-template-columns:minmax(0,1fr)}
 .sees header{margin-bottom:32px}
 .one{gap:36px}
+.form .lit{flex-wrap:wrap}
 .states{padding-bottom:72px}
 .states li{grid-template-columns:minmax(0,1fr);gap:10px}
 .il{padding-block:28px 52px}
 .pair{font-size:62vw}
+.straight h2{padding-block:72px 32px}
 .end{padding-top:48px}
 .about{margin-top:44px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.code span,.end .last{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.code span,.end .last,.lit .tag{transition:none}}
 </style>
 </head>
 <body>
-<header class="open" id="open">
+<header class="open">
 <div class="wall" id="wall">
 <canvas id="letters" aria-hidden="true"></canvas>
 <div class="bar"><strong><img src="icon.png" alt="" width="30" height="30">CaptchaFill</strong><a href="#install">Install</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">Source code</a></div>
@@ -154,7 +158,12 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 </header>
 
 <main>
-<section class="sees" id="sees">
+<section class="night">
+<img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250">
+<p>11:58 pm. The form closes at midnight. And the ERP would like you to read this.</p>
+</section>
+
+<section class="sees">
 <header><h2>This is all it sees</h2>
 <p>The image becomes 120 by 50 dots. Colour is thrown away. A small neural network inside your browser reads across the dots and writes down the letters.</p></header>
 <canvas id="dots" width="1200" height="500" role="img" aria-label="The sample code drawn as a grid of dots, scanned from left to right"></canvas>
@@ -169,7 +178,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <div><span>Username</span><span>not touched</span></div>
 <div><span>Password</span><span>not touched</span></div>
 <div class="art"><i style="--r:-8deg">b</i><i style="--r:6deg">u</i><i style="--r:-5deg">c</i><i style="--r:8deg">s</i><i style="--r:-7deg">f</i><i style="--r:5deg">a</i><i style="--r:-6deg">w</i></div>
-<div class="lit"><span>bucsfaw</span><span class="tag">Check this code</span></div>
+<div class="lit" id="lit"><span>bucsfaw</span><span class="tag">Check this code</span></div>
 <div class="press"><span>Sign in is up to you</span></div>
 </div>
 </section>
@@ -177,27 +186,32 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <section class="states">
 <h2>It tells you where you stand</h2>
 <ul>
-<li><div class="art" aria-hidden="true"><i style="--r:-7deg">g</i><i style="--r:6deg">i</i><i style="--r:-5deg">t</i><i style="--r:7deg">e</i><i style="--r:-8deg">y</i><i style="--r:5deg">a</i></div><div class="box"><span>giteya</span><span class="tag">Check this code</span></div><p>It read every letter clearly. Give it a glance and sign in.</p></li>
-<li><div class="art blur" aria-hidden="true"><i style="--r:-20deg">v</i><i style="--r:18deg">e</i><i style="--r:-16deg">b</i><i style="--r:21deg">o</i><i style="--r:-19deg">u</i></div><div class="box"><span></span><span class="tag unsure">Type this one</span></div><p>At least one letter was unclear, so it won't guess.</p></li>
+<li><div class="art" aria-hidden="true"><i style="--r:-7deg">g</i><i style="--r:6deg">i</i><i style="--r:-5deg">t</i><i style="--r:7deg">e</i><i style="--r:-8deg">y</i><i style="--r:5deg">a</i></div><div class="box"><span>giteya</span><span class="tag">Check this code</span></div><p>Every letter looked clear enough. Give it a glance and sign in.</p></li>
+<li><div class="art blur" aria-hidden="true"><i style="--r:-20deg">v</i><i style="--r:18deg">e</i><i style="--r:-16deg">b</i><i style="--r:21deg">o</i><i style="--r:-19deg">u</i></div><div class="box"><span class="tag unsure">Type this one</span></div><p>At least one letter was unclear, so it won't guess.</p></li>
 <li><div class="art" aria-hidden="true"><i style="--r:-6deg">m</i><i style="--r:8deg">i</i><i style="--r:-7deg">l</i><i style="--r:5deg">a</i><i style="--r:-8deg">d</i><i style="--r:6deg">o</i></div><div class="box bad"><span>miiado</span><span class="tag no">Click image for a new code</span></div><p>The site said no. Click the CAPTCHA and it reads the next one.</p></li>
-<li><div class="art" aria-hidden="true"><i style="--r:-5deg">h</i><i style="--r:7deg">o</i><i style="--r:-8deg">r</i><i style="--r:6deg">e</i><i style="--r:-6deg">k</i><i style="--r:8deg">a</i></div><div class="box"><span></span><span class="tag unsure">Reader unavailable, type it</span></div><p>Something didn't load. Type the code, or reload the page.</p></li>
+<li><div class="art" aria-hidden="true"><i style="--r:-5deg">h</i><i style="--r:7deg">o</i><i style="--r:-8deg">r</i><i style="--r:6deg">e</i><i style="--r:-6deg">k</i><i style="--r:8deg">a</i></div><div class="box"><span class="tag unsure">Reader unavailable, type it</span></div><p>Something didn't load. Type the code, or reload the page.</p></li>
 </ul>
 </section>
 
 <section class="il">
-<div class="pair" aria-hidden="true"><span>i</span><span>l</span></div>
+<div class="pair" data-level aria-hidden="true"><i style="--r:-16deg">i</i><i style="--r:14deg">l</i></div>
 <div><h2>These two are the hard part</h2>
 <p>In a test on 5,000 generated images, it misread 4. Every one was a mix-up between i and l.</p>
 <p>Those images were made in the same style it learned from. It hasn't been measured on the live ERP, so look before you sign in.</p></div>
 </section>
 
+<section class="straight">
+<h2>Crooked in, straight out</h2>
+<video id="film" src="straight.mp4" poster="straight.webp" width="1280" height="560" muted loop playsinline preload="none" aria-label="Six crooked 3D letters rock until they stand straight"></video>
+</section>
+
 <section class="install" id="install">
 <h2>Install it</h2>
 <div><ol class="steps">
-<li><b style="--r:-14deg" aria-hidden="true">1</b><span><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it.</span></li>
-<li><b style="--r:9deg" aria-hidden="true">2</b><span>Go to <code>chrome://extensions</code> <span class="nb">(<button class="copy" id="copy" type="button">copy the address</button>)</span> and turn on Developer mode.</span></li>
-<li><b style="--r:-5deg" aria-hidden="true">3</b><span>Choose Load unpacked, and pick the folder with <code>manifest.json</code> in it.</span></li>
-<li><b style="--r:0deg" aria-hidden="true">4</b><span>Open the ERP login page, or reload it.</span></li>
+<li><b data-level style="--r:-24deg" aria-hidden="true">1</b><span><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it.</span></li>
+<li><b data-level style="--r:20deg" aria-hidden="true">2</b><span>Go to <code>chrome://extensions</code> <span class="nb">(<button class="copy" id="copy" type="button">copy the address</button>)</span> and turn on Developer mode.</span></li>
+<li><b data-level style="--r:-18deg" aria-hidden="true">3</b><span>Choose Load unpacked, and pick the folder with <code>manifest.json</code> in it.</span></li>
+<li><b data-level style="--r:22deg" aria-hidden="true">4</b><span>Open the ERP login page, or reload it.</span></li>
 </ol>
 <p class="note">Edge, Brave, Opera and Vivaldi can load the same folder. Firefox and phones haven't been tested. It runs only on newerp.kluniversity.in and KL Sync (klhb.vercel.app).</p></div>
 </section>
@@ -218,16 +232,15 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pick = (set) => set[Math.floor(Math.random() * set.length)];
   const code = $("code"), typed = $("typed"), tag = $("tag");
-  let answer = "mirado", tilts = [-9, 7, -6, 9, -8, 6], timers = [];
+  let answer = "mirado", tilts = [], timers = [];
 
-  /* ---- The sample code. Like the extension, it backs off when you type. ---- */
+  /* The sample code. Like the extension, it backs off when you type. */
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const say = (text, plain) => {
     tag.className = plain ? "tag plain" : "tag";
     tag.textContent = text;
   };
-
   function fit() {
     code.style.fontSize = "";
     const now = parseFloat(getComputedStyle(code).fontSize);
@@ -235,7 +248,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     const room = typed.parentElement.clientWidth * 0.94;
     if (width) code.style.fontSize = Math.min(now * room / width, innerHeight * 0.5) + "px";
   }
-
   function fill() {
     if (typed.value !== "") return;
     [...answer].forEach((_, i) => later(() => {
@@ -243,7 +255,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
       if (i === answer.length - 1) say("Check this code");
     }, still ? 0 : i * 85));
   }
-
   function fresh() {
     stop();
     answer = Array.from({ length: 6 },
@@ -261,7 +272,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     later(fill, 2800);
     prepareDots();
   }
-
   typed.addEventListener("input", () => {
     stop();
     const value = typed.value.trim().toLowerCase();
@@ -272,10 +282,9 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   });
   code.addEventListener("click", fresh);
 
-  /* ---- Wall of letters that straighten near the pointer ---- */
+  /* Wall of letters that straighten near the pointer */
   const wall = $("wall"), sheet = $("letters"), pen = sheet.getContext("2d");
   let letters = [], wide = 0, high = 0, ratio = 1, px = -999, py = -999, busy = false, sweep = 0;
-
   function buildWall() {
     ratio = Math.min(devicePixelRatio || 1, 2);
     wide = wall.clientWidth;
@@ -284,6 +293,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     sheet.height = high * ratio;
     const size = wide < 800 ? 40 : 66;
     pen.font = size + "px Spicy";
+    pen.textAlign = "center";
     letters = [];
     for (let y = size * 0.9; y < high + size; y += size * 1.12) {
       let x = -Math.random() * size;
@@ -295,10 +305,8 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
         x += w + (Math.random() < 0.16 ? size * 0.45 : size * 0.03);
       }
     }
-    pen.textAlign = "center";
     wake();
   }
-
   function paint() {
     let moving = false;
     if (sweep) {
@@ -329,25 +337,14 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     busy = true;
     requestAnimationFrame(paint);
   }
-  if (!still) {
-    wall.addEventListener("pointermove", (e) => {
-      const box = wall.getBoundingClientRect();
-      sweep = 0;
-      px = e.clientX - box.left;
-      py = e.clientY - box.top;
-      wake();
-    });
-    wall.addEventListener("pointerleave", () => { px = py = -999; wake(); });
-  }
 
-  /* ---- The same code as 120 by 50 dots ---- */
+  /* The same code as 120 by 50 dots */
   const dots = $("dots"), ink = dots.getContext("2d"), out = $("out");
   const small = document.createElement("canvas");
   small.width = 120;
   small.height = 50;
   const mini = small.getContext("2d", { willReadFrequently: true });
   let alpha = null, middles = [], scanId = 0, seen = false;
-
   function prepareDots() {
     mini.setTransform(1, 0, 0, 1, 0, 0);
     mini.clearRect(0, 0, 120, 50);
@@ -376,7 +373,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     if (seen) scan();
     else drawDots(0);
   }
-
   function drawDots(line) {
     ink.clearRect(0, 0, 1200, 500);
     for (let y = 0; y < 50; y += 1) {
@@ -393,7 +389,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     }
     [...out.children].forEach((el, i) => el.classList.toggle("on", line > middles[i] + 5));
   }
-
   function scan() {
     const mine = ++scanId;
     if (still) { drawDots(130); return; }
@@ -408,7 +403,60 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   }
   dots.addEventListener("click", scan);
 
-  /* ---- Start once the lettering has loaded ---- */
+  const whenSeen = (el, amount, fn) => new IntersectionObserver((entries, watcher) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    watcher.disconnect();
+    fn();
+  }, { threshold: amount }).observe(el);
+
+  if (!still) {
+    wall.addEventListener("pointermove", (e) => {
+      const box = wall.getBoundingClientRect();
+      sweep = 0;
+      px = e.clientX - box.left;
+      py = e.clientY - box.top;
+      wake();
+    });
+    wall.addEventListener("pointerleave", () => { px = py = -999; wake(); });
+
+    /* Letters straighten while scrolling */
+    const crooked = [...document.querySelectorAll("[data-level]")];
+    let queued = false;
+    const level = () => {
+      queued = false;
+      for (const el of crooked) {
+        const box = el.getBoundingClientRect();
+        const place = (box.top + box.height / 2) / innerHeight;
+        el.style.setProperty("--k", Math.max(0, Math.min(1, (place - 0.42) / 0.5)).toFixed(3));
+      }
+    };
+    addEventListener("scroll", () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(level);
+    }, { passive: true });
+    level();
+
+    /* The login form fills itself when you reach it */
+    const lit = $("lit"), text = lit.firstElementChild, badge = lit.lastElementChild;
+    const word = text.textContent;
+    whenSeen(lit, 1, () => {
+      text.textContent = "";
+      badge.classList.add("wait");
+      [...word].forEach((_, i) => setTimeout(() => {
+        text.textContent = word.slice(0, i + 1);
+        if (i === word.length - 1) setTimeout(() => badge.classList.remove("wait"), 180);
+      }, 700 + i * 110));
+    });
+
+    /* The 3D loop plays only while it is on screen */
+    const film = $("film");
+    new IntersectionObserver((entries) => {
+      if (entries[entries.length - 1].isIntersecting) film.play().catch(() => {});
+      else film.pause();
+    }, { threshold: 0.25 }).observe(film);
+  }
+
   $("copy").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     try {
@@ -423,12 +471,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     fresh();
     buildWall();
     if (!still) { sweep = performance.now(); wake(); }
-    new IntersectionObserver((entries, watcher) => {
-      if (!entries[0].isIntersecting) return;
-      seen = true;
-      scan();
-      watcher.disconnect();
-    }, { threshold: 0.35 }).observe(dots);
+    whenSeen(dots, 0.35, () => { seen = true; scan(); });
     let lastWidth = innerWidth;
     addEventListener("resize", () => {
       if (innerWidth === lastWidth) return;
