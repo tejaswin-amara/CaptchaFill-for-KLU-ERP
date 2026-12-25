@@ -5,18 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KLU ERP CAPTCHA Autofill Extension | CaptchaFill</title>
 <meta name="description" content="Free browser extension that fills the CAPTCHA on the KL University (KLU) ERP login page. Private, open source and runs in your browser.">
+<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/">
 <link rel="icon" href="icon.png">
 <link rel="preload" href="fonts/SpicyRice-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="theme-color" content="#101b3f">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="CaptchaFill">
 <meta property="og:title" content="CaptchaFill for KLU ERP">
 <meta property="og:description" content="Fills the CAPTCHA on the KLU ERP login page. You check it and sign in.">
 <meta property="og:url" content="https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/">
 <meta property="og:image" content="https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="CaptchaFill: a crooked code with the same code typed in a box below">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CaptchaFill for KLU ERP","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Edge, Brave, Opera, Vivaldi","url":"https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "CaptchaFill for KLU ERP", "alternateName": "CaptchaFill", "description": "Free browser extension that fills the CAPTCHA on the KL University (KLU) ERP login page.", "url": "https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/", "image": "https://tejaswin-amara.github.io/CaptchaFill-for-KLU-ERP/preview.png", "sameAs": "https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP", "downloadUrl": "https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip", "applicationCategory": "BrowserApplication", "operatingSystem": "Windows, macOS, Linux", "softwareRequirements": "Chrome, Edge, Brave, Opera or Vivaldi", "license": "https://www.apache.org/licenses/LICENSE-2.0", "author": {"@type": "Person", "name": "Tejaswin Amara", "url": "https://github.com/tejaswin-amara"}, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "INR"}}
 </script>
 <style>
 @font-face{font-family:Spicy;src:url(fonts/SpicyRice-Regular.ttf);font-display:block}
@@ -143,6 +148,13 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 .end{padding-top:48px}
 .about{margin-top:44px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.code span,.end .last,.lit .tag{transition:none}}
+.asks{padding:0 var(--edge) 10vw}
+.asks h2{margin-bottom:.7em}
+.asks dl{margin:0}
+.asks dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px 5vw;padding:24px 0;border-top:2px solid var(--rule)}
+.asks dt{font-weight:700}
+.asks dd{margin:0;color:var(--soft);max-width:58ch}
+@media (max-width:800px){.asks{padding-bottom:72px}.asks dl>div{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -160,7 +172,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 
 <main>
 <section class="night">
-<picture><source media="(max-width: 800px)" srcset="night-phone.webp"><img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250"></picture>
+<picture><source media="(max-width: 800px)" srcset="night-phone.webp"><img src="night.webp" alt="Illustration: a laptop on a desk at night shows a crooked code, with more crooked letters spilled around it" width="2000" height="1250" loading="lazy" decoding="async"></picture>
 <p>11:58 pm. The form closes at midnight. And the ERP would like you to read this.</p>
 </section>
 
@@ -214,6 +226,16 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <li><b data-level style="--r:22deg" aria-hidden="true">4</b><span>Open the ERP login page, or reload it.</span></li>
 </ol>
 <p class="note">Edge, Brave, Opera and Vivaldi can load the same folder. Firefox and phones haven't been tested. It runs only on newerp.kluniversity.in and KL Sync (klhb.vercel.app).</p></div>
+</section>
+<section class="asks">
+<h2>Fair questions</h2>
+<dl>
+<div><dt>What is CaptchaFill?</dt><dd>A free browser extension for KL University students. It reads the verification code on the ERP login page and types it in the box.</dd></div>
+<div><dt>Did KL University make it?</dt><dd>No. It's an independent open source project, so anyone can read the code.</dd></div>
+<div><dt>Can it see my password?</dt><dd>It doesn't read, store or send your username or password.</dd></div>
+<div><dt>What if the code is wrong?</dt><dd>Click the CAPTCHA on the login page. CaptchaFill reads the new one, or you can type it yourself.</dd></div>
+<div><dt>Why do I have to turn on Developer mode?</dt><dd>It isn't in the Chrome Web Store yet, and Chrome needs that setting to load an extension from a folder.</dd></div>
+</dl>
 </section>
 </main>
 
