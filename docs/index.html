@@ -81,11 +81,34 @@ body{font-size:1.125rem}
 .sheet div{margin-bottom:44px}
 .il{grid-template-columns:minmax(0,1fr);margin-top:28px;padding-block:28px 48px}
 .il .pair{font-size:64vw}}
+
+/* Polish */
+body{font-size:clamp(1.125rem,.95rem + .55vw,1.5rem)}
+p,li,h1,h2{text-wrap:pretty}
+.nb{white-space:nowrap}
+.bar,footer nav{font-size:1.125rem}
+.sheet{padding-top:7vw;row-gap:60px}
+.sheet h2{font-size:1em}
+.sheet div:has(.big){max-width:none}
+.sheet .big{font-size:clamp(1.75rem,4vw,3.6rem);line-height:1.18;max-width:24ch}
+.il{margin-top:7vw}
+footer{padding-top:7vw}
+@media (max-width:760px){
+.bar{font-size:1rem;gap:4px 20px}
+.open{min-height:0}
+.code{padding:52px 0 44px}
+.sheet{row-gap:8px;padding-top:60px}
+.sheet div{margin-bottom:36px}
+.il{margin-top:20px}
+footer{padding-top:32px}
+footer .last{font-size:30vw}
+footer nav{font-size:1rem;margin-top:40px}
+footer nav span{flex-basis:100%}}
 </style>
 </head>
 <body>
 <header class="open">
-<div class="bar"><strong>CaptchaFill</strong><a href="#get">How to install</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">Source code</a></div>
+<div class="bar"><strong>CaptchaFill</strong><a href="#get">Install</a><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP">Source code</a></div>
 <button class="code" id="code" type="button" aria-label="Sample CAPTCHA. Press for another."><span style="--r:-9deg">m</span><span style="--r:7deg">i</span><span style="--r:-6deg">r</span><span style="--r:9deg">a</span><span style="--r:-8deg">d</span><span style="--r:6deg">o</span></button>
 <div class="line"><input id="typed" type="text" value="mirado" placeholder="Type it. Or wait." aria-label="Type the sample code, or wait" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12"><span class="tag" id="tag" role="status">Check this code</span></div>
 <div class="say"><h1>CaptchaFill types the CAPTCHA on the KLU ERP login page. You check it and sign in.</h1><a class="get" href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download it free</a></div>
@@ -106,7 +129,7 @@ body{font-size:1.125rem}
 <h2 id="get">Installing it</h2>
 <div><ol>
 <li><a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it.</li>
-<li>Go to <code>chrome://extensions</code> (<button class="copy" id="copy" type="button">copy the address</button>) and turn on Developer mode.</li>
+<li>Go to <code>chrome://extensions</code> <span class="nb">(<button class="copy" id="copy" type="button">copy the address</button>)</span> and turn on Developer mode.</li>
 <li>Choose Load unpacked, and pick the folder with <code>manifest.json</code> in it.</li>
 <li>Open the ERP login page, or reload it.</li></ol>
 <p>Edge, Brave, Opera and Vivaldi can load the same folder. Firefox and phones haven't been tested.</p></div>
@@ -158,6 +181,17 @@ body{font-size:1.125rem}
     }, still ? 0 : i * 85));
   }
 
+  // Make every code exactly as wide as the field below it.
+  function fit() {
+    code.style.fontSize = "";
+    const now = parseFloat(getComputedStyle(code).fontSize);
+    const width = [...code.children].reduce((sum, el) => sum + el.offsetWidth, 0);
+    const room = typed.parentElement.clientWidth * 0.96;
+    if (width) code.style.fontSize = Math.min(now * room / width, innerHeight * 0.58) + "px";
+  }
+  addEventListener("resize", fit);
+  document.fonts.ready.then(fit);
+
   function fresh() {
     stop();
     answer = Array.from({ length: 6 },
@@ -169,6 +203,7 @@ body{font-size:1.125rem}
       span.style.setProperty("--r", (i % 2 ? turn : -turn) + "deg");
       return span;
     }));
+    fit();
     typed.value = "";
     say("");
     later(fill, 2800);
