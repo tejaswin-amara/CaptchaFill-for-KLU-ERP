@@ -6,7 +6,7 @@
 
 <p>A free browser extension that fills the CAPTCHA on the KL University (KLU) ERP login page.<br>You check the code and sign in.</p>
 
-<a href="https://github.com/tejaswin-amara/klu-erp-autofill/archive/refs/heads/main.zip"><img src="assets/download.svg" height="46" alt="Download ZIP"></a>
+<a href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip"><img src="assets/download.svg" height="46" alt="Download ZIP"></a>
 
 <p><a href="#install">Install</a> &nbsp;&nbsp; <a href="#what-the-labels-mean">Labels</a> &nbsp;&nbsp; <a href="#accuracy">Accuracy</a> &nbsp;&nbsp; <a href="#questions">Questions</a> &nbsp;&nbsp; <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -25,7 +25,7 @@
 
 ## Install
 
-1. [Download the ZIP](https://github.com/tejaswin-amara/klu-erp-autofill/archive/refs/heads/main.zip) and unzip it.
+1. [Download the ZIP](https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder that contains `manifest.json`.
 4. Open or reload the login page.
@@ -65,7 +65,7 @@ Only `newerp.kluniversity.in` and `klhb.vercel.app` (KL Sync, another project by
 Neither has been tested yet.
 
 **It filled the wrong code. What now?**
-Click the CAPTCHA for a new one, then [report which letters were confused](https://github.com/tejaswin-amara/klu-erp-autofill/issues/new). The most common mix-up is `i` and `l`.
+Click the CAPTCHA for a new one, then [report which letters were confused](https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/issues/new). The most common mix-up is `i` and `l`.
 
 <details>
 <summary><b>How it works</b></summary>
