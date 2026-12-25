@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Untilt",
+  "name": "CaptchaFill for KLU ERP",
   "version": "2.1.0",
-  "description": "Reads the CAPTCHA on the KLU ERP and KL Sync login pages and types it for you to check. Runs entirely in your browser.",
+  "description": "Fills the CAPTCHA on the KL University (KLU) ERP and KL Sync login pages for you to check. Runs entirely in your browser.",
   "homepage_url": "https://github.com/tejaswin-amara/klu-erp-autofill",
   "browser_specific_settings": {
     "gecko": {
@@ -45,5 +45,6 @@
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "short_name": "CaptchaFill"
 }

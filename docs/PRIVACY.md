@@ -1,6 +1,6 @@
 # Privacy notes
 
-Untilt reads CAPTCHA images inside your browser. It does not send them, your password or the code to an outside service.
+CaptchaFill reads CAPTCHA images inside your browser. It does not send them, your password or the code to an outside service.
 
 ## What it uses
 

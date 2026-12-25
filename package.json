@@ -1,8 +1,8 @@
 {
-  "name": "untilt",
+  "name": "klu-erp-autofill",
   "version": "2.1.0",
   "private": true,
-  "description": "On-device CAPTCHA autofill for KLU ERP and KL Sync, with structural and reproducible packaging checks.",
+  "description": "CAPTCHA autofill extension for the KL University (KLU) ERP login page",
   "engines": {
     "node": ">=20"
   },

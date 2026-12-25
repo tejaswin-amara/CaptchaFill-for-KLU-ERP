@@ -385,7 +385,7 @@
       setValue(result);
       status.show("filled");
     } catch (error) {
-      console.error("[Untilt]", error);
+      console.error("[CaptchaFill]", error);
       status.show("failed");
     }
   }
