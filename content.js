@@ -122,11 +122,11 @@
       return { show() {}, hide() {}, place() {}, active: false };
     }
     const STATES = {
-      reading: ["Reading", "#35101C", "#FFFFFF"],
-      filled: ["Check this code", "#0E5A52", "#FFFFFF"],
-      unsure: ["Type this one", "#F5B83D", "#2B1D00"],
+      reading: ["Reading", "#14213D", "#FFFFFF"],
+      filled: ["Check this code", "#1F4FD8", "#FFFFFF"],
+      unsure: ["Type this one", "#D9E650", "#14213D"],
       rejected: ["Click image for a new code", "#A3243B", "#FFFFFF"],
-      failed: ["Reader unavailable, type it", "#F5B83D", "#2B1D00"],
+      failed: ["Reader unavailable, type it", "#D9E650", "#14213D"],
     };
     let label = null;
     let visible = false;
@@ -385,7 +385,7 @@
       setValue(result);
       status.show("filled");
     } catch (error) {
-      console.error("[KLU Auto-Fill]", error);
+      console.error("[Untilt]", error);
       status.show("failed");
     }
   }

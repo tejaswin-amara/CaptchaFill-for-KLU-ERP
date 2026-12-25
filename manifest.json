@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "KLU ERP Captcha Auto-Fill",
-  "version": "2.0.0",
-  "description": "Uses on-device CAPTCHA recognition for KLU ERP and KL Sync. Review the result; it never submits login forms.",
+  "name": "Untilt",
+  "version": "2.1.0",
+  "description": "Reads the CAPTCHA on the KLU ERP and KL Sync login pages and types it for you to check. Runs entirely in your browser.",
   "homepage_url": "https://github.com/tejaswin-amara/klu-erp-autofill",
   "browser_specific_settings": {
     "gecko": {
