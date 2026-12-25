@@ -9,7 +9,7 @@
 
 ## SpicyRice font
 
-The icons, the banner lettering and the training images use shapes from SpicyRice, licensed under the SIL Open Font License 1.1. The font file is not included in this repository.
+The README artwork, social preview and training images use shapes from SpicyRice, licensed under the SIL Open Font License 1.1. The font file is not included in this repository.
 
 ## Yii 2
 

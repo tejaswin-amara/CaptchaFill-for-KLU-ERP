@@ -2,7 +2,7 @@
 
 ## Our standard
 
-We aim to keep participation in KLU ERP Auto-Fill respectful, constructive, and focused on improving the project. Contributors are expected to be considerate of differing experience levels and viewpoints, communicate clearly, and accept good-faith technical feedback.
+We aim to keep participation in Untilt respectful, constructive, and focused on improving the project. Contributors are expected to be considerate of differing experience levels and viewpoints, communicate clearly, and accept good-faith technical feedback.
 
 Examples of unacceptable behavior include harassment, discrimination, personal attacks, threats, doxxing, publishing private information without consent, and deliberately disruptive conduct.
 

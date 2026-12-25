@@ -1,54 +1,68 @@
-# KLU ERP Auto-Fill
+![Untilt: crooked letters settle upright on a spirit level](assets/readme-banner.svg)
 
-![Tilted CAPTCHA letters become typed text in a login field](assets/readme-banner.svg)
+# Untilt
 
-Reads the CAPTCHA on the KLU ERP and KL Sync login pages and types it for you. You check the code and sign in yourself.
+[![Checks](https://github.com/tejaswin-amara/klu-erp-autofill/actions/workflows/ci.yml/badge.svg)](https://github.com/tejaswin-amara/klu-erp-autofill/actions/workflows/ci.yml)
 
-Everything runs inside your browser. No image, password or code is sent to an outside service.
+Untilt is a browser extension for the KLU ERP and KL Sync login pages. It reads the tilted CAPTCHA letters and types them into the field. You check the code and sign in yourself.
+
+![A tilted code is typed into the login field, then a label says Check this code](assets/demo.svg)
+
+**Your data stays with you.** The CAPTCHA is read inside your browser. No image, password or code is sent to an outside service.
+
+**It knows when to stop.** If any letter is unclear, the field stays blank for you to fill.
+
+**You stay in control.** It never submits the form, requests a new CAPTCHA, or replaces text you typed.
 
 ## Install
 
-1. Download this repository as a ZIP and unzip it.
+1. [Download the ZIP](https://github.com/tejaswin-amara/klu-erp-autofill/archive/refs/heads/main.zip) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder that contains `manifest.json`.
 4. Open or reload the login page.
 
 Edge, Brave, Opera and Vivaldi can load the same folder from their own extensions page.
 
-## What you will see
+## Labels you will see
 
-| Label in the field | What it means |
+| Label | What to do |
 | --- | --- |
-| Check this code | A code was filled. Compare it with the image before you sign in. |
-| Type this one | The image was unclear, so the field was left blank. |
-| Click image for a new code | The site rejected the code. |
-| Reader unavailable, type it | The reader could not start. Reload the page to try again. |
-
-The extension never submits the form, requests a new CAPTCHA, or replaces text you typed.
-
-## Where it works
-
-It runs only on these two sites and asks for no other browser permissions:
-
-- `https://newerp.kluniversity.in/`
-- `https://klhb.vercel.app/` (KL Sync, an independent project by this maintainer and not an official KLU site)
-
-Use it only where KLU's rules allow. This project is not an official KLU product.
+| Check this code | Compare it with the image, then sign in. |
+| Type this one | The image was unclear. Type the code yourself. |
+| Click image for a new code | The site rejected the code. Click the CAPTCHA. |
+| Reader unavailable, type it | Type the code, or reload the page to try again. |
 
 ## Accuracy
 
-The model read 4,996 of 5,000 generated test images correctly. With the 0.9 confidence limit it filled 4,995 codes, and 3 of those were wrong. Most mistakes confuse `i` and `l`.
+| Test on 5,000 generated images | Result |
+| --- | --- |
+| Read correctly | 4,996 |
+| Filled at the 0.9 confidence limit | 4,995 |
+| Filled incorrectly at that limit | 3 |
 
-These images were generated in the same style as the training data. Accuracy on the live portals has not been measured.
+The test images were made in the same style as the training images. Accuracy on the live portals has not been measured. Most mistakes confuse `i` and `l`.
 
-## How it works
+## Where it runs
+
+- `https://newerp.kluniversity.in/`
+- `https://klhb.vercel.app/` (KL Sync, an independent project by this maintainer)
+
+It asks for no other browser permissions. Untilt is not an official KLU product. Use it only where KLU's rules allow.
+
+<details>
+<summary><strong>How it works</strong></summary>
 
 1. `content.js` finds the CAPTCHA image and its field.
 2. The image's transparency becomes a 120 by 50 grid of letter shapes.
 3. A small CRNN model reads the shapes with ONNX Runtime Web 1.16.3.
-4. The code is filled only if every letter reaches the confidence limit in `model/crnn.json`.
+4. The code is filled only if every letter reaches the limit in `model/crnn.json`.
 
-## Development
+The model was trained from scratch on synthetic images.
+
+</details>
+
+<details>
+<summary><strong>Development</strong></summary>
 
 You need Node.js 20 or newer and Python 3.10 or newer. There is nothing to build.
 
@@ -57,8 +71,12 @@ npm run check
 python scripts/package_extension.py --output dist/klu-erp-autofill.zip
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to help, [SUPPORT.md](SUPPORT.md) for questions, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
-## Privacy and licence
+</details>
 
-Read the [privacy notes](docs/PRIVACY.md) and [changelog](CHANGELOG.md). Original code is under [Apache 2.0](LICENSE). Bundled components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Help and policies
+
+[Get support](SUPPORT.md), [report a vulnerability](SECURITY.md), read the [privacy notes](docs/PRIVACY.md), or see [what changed](CHANGELOG.md).
+
+Original code is under [Apache 2.0](LICENSE). Bundled components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

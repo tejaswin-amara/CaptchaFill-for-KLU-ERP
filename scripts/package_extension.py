@@ -25,6 +25,7 @@ RELEASE_FILES = (
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "assets/readme-banner.svg",
+    "assets/demo.svg",
     "docs/PRIVACY.md",
     "icons/icon16.png",
     "icons/icon48.png",

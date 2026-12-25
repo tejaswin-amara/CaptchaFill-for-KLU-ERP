@@ -1,6 +1,6 @@
 # Privacy notes
 
-KLU ERP Auto-Fill reads CAPTCHA images inside your browser. It does not send them, your password or the code to an outside service.
+Untilt reads CAPTCHA images inside your browser. It does not send them, your password or the code to an outside service.
 
 ## What it uses
 

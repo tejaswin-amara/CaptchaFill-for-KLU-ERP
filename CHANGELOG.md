@@ -6,6 +6,12 @@ Notable project changes are documented here. Entries describe repository changes
 
 No unreleased changes are documented yet.
 
+## [2.1.0]
+
+- Renamed the extension from KLU ERP Auto-Fill to Untilt.
+- Added a new icon, label colours, animated banner and demo.
+- Rewrote the README.
+
 ## [2.0.0]
 
 - Rewrote the content script.
