@@ -1,29 +1,25 @@
 ---
 name: Bug report
-about: Report a reproducible issue with the extension package or its documented behavior
-title: "[Bug]: "
+about: Report something that does not work
+title: ""
 labels: bug
 assignees: ""
 ---
 
-## Summary
-Describe the issue without sharing usernames, passwords, session cookies, or real verification images.
+**What happened?**
 
-## Environment
-- Browser and version:
-- Operating system:
-- Extension version:
+**What did you expect?**
 
-## Steps to reproduce
+**Steps to reproduce**
+
 1.
-2.
-3.
 
-## Expected behavior
+**Label shown in the field, if any**
 
-## Actual behavior
+**Browser and version**
 
-## Console output
-Remove credentials, verification text, session identifiers, and other sensitive data before sharing logs.
+**Extension version**
 
-## Additional context
+**Site:** KLU ERP or KL Sync
+
+Please remove passwords, student IDs and other personal data from screenshots and logs.

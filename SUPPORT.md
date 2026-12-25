@@ -1,31 +1,23 @@
 # Support
 
-## Start here
+## Quick fixes
 
-- Read the [README](README.md) for installation, compatibility, behavior, and troubleshooting.
-- Check the [open issues](https://github.com/tejaswin-amara/klu-erp-autofill/issues) for known problems.
-- Check the [Chrome Extensions documentation](https://developer.chrome.com/docs/extensions/) for general Manifest V3 and unpacked-extension guidance.
+| Problem | Try this |
+| --- | --- |
+| Nothing happens | Reload the extension, then reload the login page. |
+| "Type this one" appears | The image was unclear. Type the code yourself. |
+| "Click image for a new code" appears | The site rejected the code. Click the CAPTCHA image. |
+| "Reader unavailable, type it" appears | Reload the page. If it continues, download the extension again and keep all its folders. |
+| Codes are often wrong | Report it, and say which letters were confused. |
 
-## Report a reproducible problem
+## Report a problem
 
-If the issue is not already reported, open a [GitHub issue](https://github.com/tejaswin-amara/klu-erp-autofill/issues/new) with:
+Check the [open issues](https://github.com/tejaswin-amara/klu-erp-autofill/issues), then [open a new one](https://github.com/tejaswin-amara/klu-erp-autofill/issues/new) with your browser, the extension version and what happened.
 
-- Chrome version and operating system.
-- Repository version or commit.
-- Expected behavior and actual behavior.
-- Minimal steps to reproduce.
-- Relevant sanitized error messages from the browser console.
+Do not include passwords, student IDs, cookies or screenshots of a signed-in account.
 
-Do not include passwords, cookies, session identifiers, student IDs, personal records, or screenshots of a real authenticated account. Remove sensitive values from logs before sharing them.
+For vulnerabilities, follow the [security policy](SECURITY.md).
 
-## CAPTCHA recognition limitations
+## Account problems
 
-Recognition is probabilistic and may fail when the CAPTCHA format changes, the image is unavailable, or the model cannot load. Verify the result before proceeding and use the portal's supported manual workflow when needed. This project does not guarantee successful recognition or ERP availability.
-
-## Security reports
-
-Do not report exploitable vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md) instead.
-
-## Scope
-
-This is a community-maintained project, not an official KL University support channel. For account access, enrollment, grades, or portal outages, contact the university through its official support channels.
+This is not an official KLU support channel. For sign-in, enrolment, grades or portal outages, contact the university.

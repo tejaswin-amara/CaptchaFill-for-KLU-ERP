@@ -9,6 +9,7 @@ No unreleased changes are documented yet.
 ## [2.0.0]
 
 - Rewrote the content script.
+- Removed old audit reports and updated the project documents.
 - Replaced the model with one trained from scratch on synthetic images.
 - Left the field blank when any letter falls below 0.9 confidence.
 - Skipped opaque images, which the model cannot read.

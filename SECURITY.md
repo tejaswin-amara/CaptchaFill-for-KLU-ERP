@@ -1,34 +1,32 @@
-# Security Policy
+# Security policy
 
 ## Supported versions
 
-Security fixes are considered for the latest version on the default branch. Older versions may not receive fixes; update to the latest reviewed source before reporting whether an issue persists.
+Only the latest version on `main` receives fixes. Please update before reporting a problem.
 
-## Reporting a vulnerability
+## Report a vulnerability
 
-**Please do not publish exploitable security details in a public issue.**
+Do not post exploitable details in a public issue. Use GitHub's private vulnerability reporting if it is available, or ask [the maintainer](https://github.com/tejaswin-amara) for a private channel.
 
-Use GitHub's private vulnerability reporting feature for this repository if it is enabled. Otherwise, contact the maintainer through the contact options on the [maintainer's GitHub profile](https://github.com/tejaswin-amara) and request a private channel before sending technical details.
+Include:
 
-Include, where possible:
+- what the problem is and what it could affect
+- the extension version, browser and operating system
+- the smallest steps that reproduce it
 
-- A concise description of the issue and its potential impact.
-- Affected version, commit, browser, and operating system.
-- Minimal reproduction steps or a proof of concept that does not expose real user data.
-- Any proposed mitigation.
+Leave out passwords, cookies, student records and CAPTCHA images from real accounts.
 
-Do not include passwords, authentication cookies, session tokens, real student records, or CAPTCHA images from real accounts. Redact sensitive data from logs and screenshots.
+## What counts
 
-## What is in scope
+- data leaving the browser unexpectedly
+- unsafe permissions or script injection
+- exposure of passwords or personal data
+- vulnerabilities in bundled files
 
-Examples include unintended network transmission, unsafe extension permissions, injection or script-execution flaws, exposure of credentials or personal information, and vulnerabilities in bundled dependencies as used by this project.
-
-The extension's CAPTCHA recognition can produce incorrect results. Recognition errors alone are not necessarily security vulnerabilities; explain any security impact beyond an incorrect prediction.
-
-## Response expectations
-
-The maintainer will make a reasonable effort to acknowledge reports, investigate reproducible findings, and coordinate a fix or disclosure. Response and remediation timelines depend on severity, reproducibility, and maintainer availability. Please allow time for investigation before public disclosure.
+A misread code is a normal bug, not a security problem.
 
 ## Safe testing
 
-Only test against systems and accounts you are authorized to use. Do not probe the university ERP, its infrastructure, or other users' accounts without explicit authorization.
+Test only accounts and systems you are authorised to use. Do not probe the university ERP or other people's accounts.
+
+Reports are handled as the maintainer's time allows. Please allow time for a fix before publishing details.
