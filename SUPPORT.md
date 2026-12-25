@@ -12,7 +12,7 @@
 
 ## Report a problem
 
-Check the [open issues](https://github.com/tejaswin-amara/klu-erp-autofill/issues), then [open a new one](https://github.com/tejaswin-amara/klu-erp-autofill/issues/new) with your browser, the extension version and what happened.
+Check the [open issues](https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/issues), then [open a new one](https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/issues/new) with your browser, the extension version and what happened.
 
 Do not include passwords, student IDs, cookies or screenshots of a signed-in account.
 
