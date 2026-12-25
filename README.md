@@ -1,18 +1,27 @@
-![CaptchaFill: crooked letters settle upright on a spirit level](assets/readme-banner.svg)
+<div align="center">
 
-# CaptchaFill for KLU ERP
+<img src="icons/icon128.png" width="88" alt="">
 
-[![Checks](https://github.com/tejaswin-amara/klu-erp-autofill/actions/workflows/ci.yml/badge.svg)](https://github.com/tejaswin-amara/klu-erp-autofill/actions/workflows/ci.yml)
+<h1>CaptchaFill for KLU ERP</h1>
 
-CaptchaFill is a free browser extension that autofills the CAPTCHA on the KL University (KLU) ERP login page. It also works on KL Sync. You check the code and sign in yourself.
+<p>A free browser extension that fills the CAPTCHA on the KL University (KLU) ERP login page.<br>You check the code and sign in.</p>
 
-![A tilted code is typed into the login field, then a label says Check this code](assets/demo.svg)
+<a href="https://github.com/tejaswin-amara/klu-erp-autofill/archive/refs/heads/main.zip"><img src="assets/download.svg" height="46" alt="Download ZIP"></a>
 
-**Your data stays with you.** The CAPTCHA is read inside your browser. No image, password or code is sent to an outside service.
+<p><a href="#install">Install</a> &nbsp;&nbsp; <a href="#what-the-labels-mean">Labels</a> &nbsp;&nbsp; <a href="#accuracy">Accuracy</a> &nbsp;&nbsp; <a href="#questions">Questions</a> &nbsp;&nbsp; <a href="CHANGELOG.md">Changelog</a></p>
 
-**It knows when to stop.** If any letter is unclear, the field stays blank for you to fill.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-banner-dark.svg">
+  <img src="assets/readme-banner.svg" width="100%" alt="Illustration: a tilted CAPTCHA is read, its code is typed into a sign-in form, and a label says Check this code">
+</picture>
 
-**You stay in control.** It never submits the form, requests a new CAPTCHA, or replaces text you typed.
+</div>
+
+## Why use it
+
+- **Private.** The CAPTCHA is read inside your browser. No image, password or code goes to an outside service.
+- **Careful.** If any letter is unclear, the field stays blank for you to fill.
+- **Yours to control.** It never submits the form, requests a new CAPTCHA, or replaces text you typed.
 
 ## Install
 
@@ -23,34 +32,44 @@ CaptchaFill is a free browser extension that autofills the CAPTCHA on the KL Uni
 
 Edge, Brave, Opera and Vivaldi can load the same folder from their own extensions page.
 
-## Labels you will see
+> [!NOTE]
+> This is an independent project, not an official KLU product. Use it only where KLU's rules allow.
 
-| Label | What to do |
+## What the labels mean
+
+| In the field | What to do |
 | --- | --- |
-| Check this code | Compare it with the image, then sign in. |
-| Type this one | The image was unclear. Type the code yourself. |
-| Click image for a new code | The site rejected the code. Click the CAPTCHA. |
-| Reader unavailable, type it | Type the code, or reload the page to try again. |
+| **Check this code** | Compare it with the image, then sign in. |
+| **Type this one** | The image was unclear. Type the code yourself. |
+| **Click image for a new code** | The site rejected the code. Click the CAPTCHA. |
+| **Reader unavailable, type it** | Type the code, or reload the page to try again. |
 
 ## Accuracy
 
-| Test on 5,000 generated images | Result |
-| --- | --- |
-| Read correctly | 4,996 |
-| Filled at the 0.9 confidence limit | 4,995 |
-| Filled incorrectly at that limit | 3 |
+On 5,000 generated test images, the model read **4,996** correctly. At its normal confidence limit it filled 4,995 codes, and 3 were wrong.
 
-The test images were made in the same style as the training images. Accuracy on the live portals has not been measured. Most mistakes confuse `i` and `l`.
+Those images match the style the model was trained on. Accuracy on the live portals has not been measured, so always check the code.
 
-## Where it runs
+## Questions
 
-- `https://newerp.kluniversity.in/`
-- `https://klhb.vercel.app/` (KL Sync, an independent project by this maintainer)
+**Does it sign me in?**
+No. It fills only the CAPTCHA field.
 
-It asks for no other browser permissions. CaptchaFill is not an official KLU product. Use it only where KLU's rules allow.
+**Can it see my password?**
+It does not read, store or send your username or password.
+
+**Which sites does it run on?**
+Only `newerp.kluniversity.in` and `klhb.vercel.app` (KL Sync, another project by this maintainer).
+
+**Does it work in Firefox or on a phone?**
+Neither has been tested yet.
+
+**It filled the wrong code. What now?**
+Click the CAPTCHA for a new one, then [report which letters were confused](https://github.com/tejaswin-amara/klu-erp-autofill/issues/new). The most common mix-up is `i` and `l`.
 
 <details>
-<summary><strong>How it works</strong></summary>
+<summary><b>How it works</b></summary>
+<br>
 
 1. `content.js` finds the CAPTCHA image and its field.
 2. The image's transparency becomes a 120 by 50 grid of letter shapes.
@@ -62,7 +81,8 @@ The model was trained from scratch on synthetic images.
 </details>
 
 <details>
-<summary><strong>Development</strong></summary>
+<summary><b>Development</b></summary>
+<br>
 
 You need Node.js 20 or newer and Python 3.10 or newer. There is nothing to build.
 
@@ -71,12 +91,10 @@ npm run check
 python scripts/package_extension.py --output dist/klu-erp-autofill.zip
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
 </details>
 
-## Help and policies
+## More
 
-[Get support](SUPPORT.md), [report a vulnerability](SECURITY.md), read the [privacy notes](docs/PRIVACY.md), or see [what changed](CHANGELOG.md).
+[Contributing](CONTRIBUTING.md), [support](SUPPORT.md), [security](SECURITY.md) and [privacy](docs/PRIVACY.md).
 
-Original code is under [Apache 2.0](LICENSE). Bundled components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Original code is licensed under [Apache 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components.

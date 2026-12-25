@@ -10,7 +10,7 @@ No unreleased changes are documented yet.
 
 - Renamed the extension from KLU ERP Auto-Fill to CaptchaFill for KLU ERP.
 - Added a new icon, label colours, animated banner and demo.
-- Rewrote the README.
+- Redesigned the README with light and dark artwork.
 
 ## [2.0.0]
 
