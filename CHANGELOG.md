@@ -6,6 +6,10 @@ Notable project changes are documented here. Entries describe repository changes
 
 No unreleased changes are documented yet.
 
+## [2.1.1]
+
+- Removed the label shown after a code is filled.
+
 ## [2.1.0]
 
 - Renamed the extension from KLU ERP Auto-Fill to CaptchaFill for KLU ERP.

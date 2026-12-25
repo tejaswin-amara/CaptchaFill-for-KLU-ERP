@@ -153,7 +153,7 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <button class="code" id="code" type="button" aria-label="Sample CAPTCHA. Press for another."><span style="--r:-9deg">m</span><span style="--r:7deg">i</span><span style="--r:-6deg">r</span><span style="--r:9deg">a</span><span style="--r:-8deg">d</span><span style="--r:6deg">o</span></button>
 </div>
 <div class="dock">
-<div class="line"><input id="typed" type="text" value="mirado" placeholder="Type it. Or wait." aria-label="Type the sample code, or wait" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12"><span class="tag" id="tag" role="status">Check this code</span></div>
+<div class="line"><input id="typed" type="text" value="mirado" placeholder="Type it. Or wait." aria-label="Type the sample code, or wait" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12"><span class="tag" id="tag" role="status"></span></div>
 <div class="say"><h1>CaptchaFill types the CAPTCHA on the KLU ERP login page. You check it and sign in.</h1><a class="get" href="https://github.com/tejaswin-amara/CaptchaFill-for-KLU-ERP/archive/refs/heads/main.zip">Download it free</a></div>
 </div>
 </header>
@@ -179,15 +179,14 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
 <div><span>Username</span><span>not touched</span></div>
 <div><span>Password</span><span>not touched</span></div>
 <div class="art"><i style="--r:-8deg">b</i><i style="--r:6deg">u</i><i style="--r:-5deg">c</i><i style="--r:8deg">s</i><i style="--r:-7deg">f</i><i style="--r:5deg">a</i><i style="--r:-6deg">w</i></div>
-<div class="lit" id="lit"><span>bucsfaw</span><span class="tag">Check this code</span></div>
+<div class="lit" id="lit"><span>bucsfaw</span></div>
 <div class="press"><span>Sign in is up to you</span></div>
 </div>
 </section>
 
 <section class="states">
-<h2>It tells you where you stand</h2>
+<h2>It speaks up when it needs you</h2>
 <ul>
-<li><div class="art" aria-hidden="true"><i style="--r:-7deg">g</i><i style="--r:6deg">i</i><i style="--r:-5deg">t</i><i style="--r:7deg">e</i><i style="--r:-8deg">y</i><i style="--r:5deg">a</i></div><div class="box"><span>giteya</span><span class="tag">Check this code</span></div><p>Every letter looked clear enough. Give it a glance and sign in.</p></li>
 <li><div class="art blur" aria-hidden="true"><i style="--r:-20deg">v</i><i style="--r:18deg">e</i><i style="--r:-16deg">b</i><i style="--r:21deg">o</i><i style="--r:-19deg">u</i></div><div class="box"><span class="tag unsure">Type this one</span></div><p>At least one letter was unclear, so it won't guess.</p></li>
 <li><div class="art" aria-hidden="true"><i style="--r:-6deg">m</i><i style="--r:8deg">i</i><i style="--r:-7deg">l</i><i style="--r:5deg">a</i><i style="--r:-8deg">d</i><i style="--r:6deg">o</i></div><div class="box bad"><span>miiado</span><span class="tag no">Click image for a new code</span></div><p>The site said no. Click the CAPTCHA and it reads the next one.</p></li>
 <li><div class="art" aria-hidden="true"><i style="--r:-5deg">h</i><i style="--r:7deg">o</i><i style="--r:-8deg">r</i><i style="--r:6deg">e</i><i style="--r:-6deg">k</i><i style="--r:8deg">a</i></div><div class="box"><span class="tag unsure">Reader unavailable, type it</span></div><p>Something didn't load. Type the code, or reload the page.</p></li>
@@ -253,7 +252,6 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     if (typed.value !== "") return;
     [...answer].forEach((_, i) => later(() => {
       typed.value = answer.slice(0, i + 1);
-      if (i === answer.length - 1) say("Check this code");
     }, still ? 0 : i * 85));
   }
   function fresh() {
@@ -439,14 +437,12 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
     level();
 
     /* The login form fills itself when you reach it */
-    const lit = $("lit"), text = lit.firstElementChild, badge = lit.lastElementChild;
+    const lit = $("lit"), text = lit.firstElementChild;
     const word = text.textContent;
     whenSeen(lit, 1, () => {
       text.textContent = "";
-      badge.classList.add("wait");
       [...word].forEach((_, i) => setTimeout(() => {
         text.textContent = word.slice(0, i + 1);
-        if (i === word.length - 1) setTimeout(() => badge.classList.remove("wait"), 180);
       }, 700 + i * 110));
     });
 

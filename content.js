@@ -123,7 +123,6 @@
     }
     const STATES = {
       reading: ["Reading", "#14213D", "#FFFFFF"],
-      filled: ["Check this code", "#1F4FD8", "#FFFFFF"],
       unsure: ["Type this one", "#D9E650", "#14213D"],
       rejected: ["Click image for a new code", "#A3243B", "#FFFFFF"],
       failed: ["Reader unavailable, type it", "#D9E650", "#14213D"],
@@ -383,7 +382,7 @@
       }
       rejectionArmed = !looksRejected();
       setValue(result);
-      status.show("filled");
+      status.hide();
     } catch (error) {
       console.error("[CaptchaFill]", error);
       status.show("failed");
