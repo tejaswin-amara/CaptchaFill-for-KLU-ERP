@@ -274,7 +274,11 @@ code{font:inherit;font-weight:700;overflow-wrap:anywhere}
   typed.addEventListener("input", () => {
     stop();
     const value = typed.value.trim().toLowerCase();
-    if (value === answer) say("Correct. Now do it at every login.", true);
+    if (value === "notabot") {
+      say("That's what a bot would say.", true);
+      letters.forEach((l) => { l.tilt = 0; });
+      wake();
+    } else if (value === answer) say("Correct. Now do it at every login.", true);
     else if (value.length >= answer.length) say("Not quite.", true);
     else say(value ? "You're typing, so it won't." : "", true);
     if (!value) later(fill, 2800);
