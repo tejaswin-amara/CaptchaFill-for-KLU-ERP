@@ -12,7 +12,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme-banner-dark.svg">
-  <img src="assets/readme-banner.svg" width="100%" alt="Illustration: a tilted CAPTCHA is read, its code is typed into a sign-in form, and a label says Check this code">
+  <img src="assets/readme-banner.svg" width="100%" alt="Illustration: a tilted CAPTCHA is read and its code is typed into a sign-in form">
 </picture>
 
 </div>
@@ -39,7 +39,6 @@ Edge, Brave, Opera and Vivaldi can load the same folder from their own extension
 
 | In the field | What to do |
 | --- | --- |
-| **Check this code** | Compare it with the image, then sign in. |
 | **Type this one** | The image was unclear. Type the code yourself. |
 | **Click image for a new code** | The site rejected the code. Click the CAPTCHA. |
 | **Reader unavailable, type it** | Type the code, or reload the page to try again. |

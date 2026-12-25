@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" role="img" aria-labelledby="t">
-<title id="t">CaptchaFill reads a tilted CAPTCHA, types the code into the sign-in form, and shows the label Check this code.</title>
+<title id="t">CaptchaFill reads a tilted CAPTCHA and types the code into the sign-in form.</title>
 <style>
 @keyframes k0{0%,27%{opacity:0}27.5%,93%{opacity:1}96%,100%{opacity:0}}.k0{animation:k0 8s linear infinite}@keyframes k1{0%,30%{opacity:0}30.5%,93%{opacity:1}96%,100%{opacity:0}}.k1{animation:k1 8s linear infinite}@keyframes k2{0%,33%{opacity:0}33.5%,93%{opacity:1}96%,100%{opacity:0}}.k2{animation:k2 8s linear infinite}@keyframes k3{0%,36%{opacity:0}36.5%,93%{opacity:1}96%,100%{opacity:0}}.k3{animation:k3 8s linear infinite}@keyframes k4{0%,39%{opacity:0}39.5%,93%{opacity:1}96%,100%{opacity:0}}.k4{animation:k4 8s linear infinite}@keyframes k5{0%,42%{opacity:0}42.5%,93%{opacity:1}96%,100%{opacity:0}}.k5{animation:k5 8s linear infinite}
 .scan{opacity:0;animation:scan 8s ease-in-out infinite}
@@ -22,7 +22,5 @@
 <rect x="316" y="446" width="568" height="72" rx="8" fill="#FFFFFF" stroke="#C3CFE8" stroke-width="2"/>
 <rect class="done" x="316" y="446" width="568" height="72" rx="8" fill="none" stroke="#1F4FD8" stroke-width="3"/>
 <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="36" fill="#14213D"><text class="k0" x="346" y="495" text-anchor="middle">m</text><text class="k1" x="371" y="495" text-anchor="middle">i</text><text class="k2" x="396" y="495" text-anchor="middle">r</text><text class="k3" x="421" y="495" text-anchor="middle">a</text><text class="k4" x="446" y="495" text-anchor="middle">d</text><text class="k5" x="471" y="495" text-anchor="middle">o</text></g>
-<g class="done"><rect x="694" y="463" width="174" height="38" rx="7" fill="#1F4FD8"/>
-<text x="781" y="488" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#FFFFFF">Check this code</text></g>
 </g>
 </svg>
