@@ -32,3 +32,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## Schibsted Grotesk font
 
 The website uses an unmodified copy, licensed under the SIL Open Font License 1.1. The font and its licence are in `docs/fonts/`.
+
+## Atkinson Hyperlegible font
+
+The website uses unmodified copies of this Braille Institute font, licensed under the SIL Open Font License 1.1. The files and licence are in `docs/fonts/`.
